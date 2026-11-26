@@ -1,0 +1,2 @@
+Es un Script que lo que hace es devolver de una selección de componentes seleccionados los transform. En caso de que entre la selección hay un transform seleccionado lo omite, es decir que solo selecciona los transform que contengan shapes cuyos elementos están seleccionados.
+

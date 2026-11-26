@@ -1,0 +1,50 @@
+SANTI FBXASCII CLEANER - VERSION MAYA.CMDS
+
+Esta version no necesita PyMEL. Usa maya.cmds, que viene con Maya.
+
+INSTALACION
+
+1. Copiar estos dos archivos en la carpeta scripts de Maya:
+
+   - ReplaceFBXASCII_cmds.py
+   - ASCII_Cleaner_Layout_cmds.mel
+
+   Ruta habitual en Windows:
+   C:\Users\TU_USUARIO\Documents\maya\scripts
+
+2. Abrir Maya.
+
+3. En el Script Editor, abrir y ejecutar:
+
+   ASCII_Cleaner_Layout_cmds.mel
+
+4. Se abrira una ventana llamada "Santi ASCII Cleaner".
+
+
+BOTONES
+
+- Clean Selected:
+  Limpia los nombres de los objetos seleccionados.
+
+- Clean Selected Hierarchy:
+  Limpia el objeto seleccionado y todos sus hijos.
+
+- Clean All:
+  Limpia todos los objetos de la escena.
+
+
+QUE HACE
+
+El script busca partes del nombre tipo FBXASC032, FBXASC091, etc.
+y las sustituye por una barra baja "_".
+
+Ejemplo:
+ObjetoFBXASC032Largo
+
+pasa a:
+Objeto_Largo
+
+
+NOTA
+
+Si Maya no encuentra el script, cerrar y volver a abrir Maya despues de copiar los archivos.

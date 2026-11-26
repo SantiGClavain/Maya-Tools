@@ -1,0 +1,18 @@
+string $bslist[] = `listAttr -k -m LibraryShape_BS`;
+group -em -n Target_Meshes_grp;
+
+for ($i = 1; $i < size($bslist)-1; $i++){ 
+            setAttr ("LibraryShape_BS."+($bslist[$i])) 1;
+            select -r LibraryBody;
+            duplicate -rr;
+            rename $bslist[$i];
+            parent $bslist[$i] Target_Meshes_grp;
+            setAttr ("LibraryShape_BS."+($bslist[$i])) 0;           
+            // parent TargetMesh1 Target_Meshes_grp;
+           // delete TargetMesh1ShapeOrig;
+           // delete TargetMesh1ShapeOrig1;
+           // rename TargetMesh1 $bslist[$i];
+           // setAttr ("_ncl1_2."+($bslist[$i])) 0;
+            }
+            
+    

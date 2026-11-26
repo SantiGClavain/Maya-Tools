@@ -1,0 +1,83 @@
+{
+    string $selection[]  = `ls -sl`;
+    int $sizeSelection = size($selection);
+    string $targetEyelashes = "";
+    string $targetMesh = "";
+    
+    if($sizeSelection == 2)
+    {
+      
+        $targetMesh = $selection[0];
+        $targetEyelashes = $selection[1];
+        
+    }
+    else
+    {
+
+        $targetMesh = $selection[0];           
+    }
+        
+    string $facialSetup = "Facial_Hookup";
+    select -r $facialSetup;
+    $object = `ls -sl`;
+    print $object;
+     
+    if (size($object) == 1)
+    {  
+        print $sizeSelection;   
+        string $hlist[] = `listAttr -r -s -k Facial_Hookup`;
+        string $bslist2[] = `listAttr -k -m ($targetMesh + "_BS")`;
+        
+        
+        for ($i = 0; $i < size($hlist); $i++)
+        { 
+            for ($a = 0; $a < size($bslist2); $a++)
+            {
+                if ($hlist[$i] == $bslist2[$a])
+                {
+                    connectAttr -f ("Facial_Hookup."+($hlist[$i])) ($targetMesh + "_BS."+($bslist2[$a]));
+                }
+            }
+        }
+        
+        if ($sizeSelection == 2)
+        {
+            print $targetEyelashes;
+            string $hlist[] = `listAttr -r -s -k Facial_Hookup`;
+            string $bslist2[] = `listAttr -k -m ($targetEyelashes + "_BS")`;
+        
+        
+            for ($i = 0; $i < size($hlist); $i++)
+            { 
+                for ($a = 0; $a < size($bslist2); $a++)
+                {
+                    if ($hlist[$i] == $bslist2[$a])
+                    {
+                        connectAttr -f ("Facial_Hookup."+($hlist[$i])) ($targetEyelashes + "_BS."+($bslist2[$a]));
+                    }
+                }
+            }
+        
+        }
+    }
+
+}
+/*    DEPRECATED DEL COPON BENDITO VERY OLD SCRIPT
+{
+    string $targetMesh = "TargetMesh";
+        CreateEmptyGroup -n Target_Meshes;
+    string $group = `rename Target_Meshes_grp`;
+    
+    string $bslist[] = `listAttr -k -m _ncl1_2`;
+    
+    for ($i = 1; $i < size($bslist)-1; $i++){ 
+                setAttr ("_ncl1_2."+($bslist[$i])) 1;
+                select -r $targetMesh;
+                duplicate -rr;
+                parent TargetMesh1 Target_Meshes_grp;
+                rename TargetMesh1 $bslist[$i];
+                setAttr ("_ncl1_2."+($bslist[$i])) 0;
+                }
+                
+}
+*/

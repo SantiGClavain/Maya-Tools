@@ -1,0 +1,43 @@
+proc SetNamespaceHierarchy (string $nameNamespace)
+    {   
+        string $sel[] = `ls -sl`;
+        string $object = $sel[0];
+        int $a;
+        int $i;
+        
+        string $skeleton[];
+        $skeleton[0] = $object;
+     
+        string $childrenList[] = `listRelatives -ad -f -type "transform"`;
+        
+        for ($a = 0; $a  < size($childrenList); $a++)
+        {
+            $skeleton[$a+1] = $childrenList[$a];             
+        }
+                                         
+        for ($i = 0; $i < size($skeleton); $i++ )
+        {
+            string $buffer[];
+            
+            $buffer = stringToStringArray ($skeleton[$i], ":");
+            int $size = `size $buffer`;
+           
+
+            $buffer =  stringToStringArray ($buffer[$size-1], "|");
+            $size = `size $buffer`;
+             
+            string $targetName = $buffer[$size-1];
+            string $renamedName = ($nameNamespace + ":" + $targetName);
+            
+            if(`objExists $skeleton[$i]`){
+                rename $skeleton[$i] (":" + $renamedName);
+            }
+            
+            $childrenList = `listRelatives -ad -f -type "transform"`;
+            
+            for ($a = 0; $a  < size($childrenList); $a++)
+            {
+                 $skeleton[$a+1] = $childrenList[$a];             
+            }                        
+        }
+    }

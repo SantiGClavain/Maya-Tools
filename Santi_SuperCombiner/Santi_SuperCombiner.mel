@@ -1,0 +1,141 @@
+/*
+Santi Super Combiner
+Este es un script que lo que permite es combinar objetos pero respetando el pivot del ultimo que hay seleccionado (por eso de que sea igual que el parent)
+A diferencia dle combine de toda la vida el nuevo objeto tendrá las mismas transformaciones que el "parent", tanto en posición como en orientación o escala.
+
+Los pasos básicos que hace es un merge con la opción de trasladar el pivot al último objeto seleccionado, luego el objeto mergeado pasa a ser hijo de del parent, se hace un freeze y luego vuelve a tener el parent en escena.
+
+Para ejecutar el comando solo hay que seleccionar un grupo de objetos, seleccionar de último el que queramos mantener su transform y ejectuar el script
+*/
+
+{
+    {
+        string $windowName = "Santi_Mesh_Combiner";   
+        if (`window -exists $windowName`)        //INIT WINDOW SINGLETON
+        {
+            deleteUI $windowName;  
+        }                                         //END WINDOW SINGLETON
+        window -t "Santi_Mesh_Combiner" $windowName;
+        
+        float $parentColor[] = {0.1, 0.5, 0.1};
+        float $actionColor[] = {0.1, 0.75, 0.1};
+                              
+        int $wWidth = 400;
+        int $wHeight = 60;
+        
+        float $scrollListWidth = 290;
+        float $scrollListHeight = 100;        
+        
+        columnLayout;
+            string $parentCombinerTextFieldRow = `rowLayout -nc 4 "Combine_Parent_Text_Field"`;
+                text -bgc $parentColor[0] $parentColor[1] $parentColor[2] -fn "boldLabelFont" "  Transform Parent Object  ";
+                string $parentTextField = `textField -bgc 0.2 0.2 0.2 -w 160 -ed false "TargetTextField"`;
+                string $getParentObject = `button -l "Get" -w 50 "GetParentButton"`;
+                string $clearParentTexdButton = `button -l "Clear" -w 50 "ClearParentButton"`;
+            setParent..;
+            
+            string $combinerRowButtons = `columnLayout -mar 5 -co "both" 150 "Target_Row_Buttons"`;                            
+                string $combineActionButton = `button -l "Combine" -w 100 -bgc $actionColor[0] $actionColor[1] $actionColor[2] "CombineButton"`;            
+            setParent..;        
+        setParent..;
+
+        
+    //Assign Command Buttons//
+        button -e -c ("AddSelToTexField " + $parentTextField) $getParentObject;
+        button -e -c ("ClearTextField " + $parentTextField) $clearParentTexdButton;
+        button -e -c ("TestCombineTextField " + $parentTextField) $combineActionButton;
+        
+        
+    //SELECTION WINDOW LIST COMMAND BUTTONS//                       
+        showWindow $windowName;
+        window -e -wh $wWidth $wHeight $windowName;
+
+   }
+   
+   proc SantiSuperCombiner()
+   { 
+       string $sel[] = `ls -sl`;
+       string $combineParent = $sel[size($sel)-1];
+       polyUnite -ch 1 -mergeUVSets 1 -objectPivot -name $combineParent $sel;
+       
+       string $newSel[] = `ls -sl`;
+       string $combinedObject = $newSel[0];
+       
+       select -add $combineParent;
+       parent;
+                             
+       makeIdentity -apply true -t 1 -r 1 -s 1 -n 0 -pn 1;
+       parent -w;
+   }
+   
+   proc SantiSuperCombiner()
+   { 
+       string $sel[] = `ls -sl`;
+       string $combineParent = $sel[size($sel)-1];
+       polyUnite -ch 1 -mergeUVSets 1 -objectPivot -name $combineParent $sel;
+       
+       string $newSel[] = `ls -sl`;
+       string $combinedObject = $newSel[0];
+       
+       select -add $combineParent;
+       parent;
+                             
+       makeIdentity -apply true -t 1 -r 1 -s 1 -n 0 -pn 1;
+       parent -w;
+   }
+   
+   proc SantiSuperCombinerWithParent( string $parentObject)
+   { 
+       string $sel[] = `ls -sl`;
+       string $combineParent = $parentObject;
+       polyUnite -ch 1 -mergeUVSets 1 -objectPivot -name $combineParent $sel;
+       
+       string $newSel[] = `ls -sl`;
+       string $combinedObject = $newSel[0];
+       
+       float $positionVector[] = `xform -q -ws -pivots $parentObject`;
+       xform -ws -piv $positionVector[0] $positionVector[1] $positionVector[2] $combinedObject;
+       
+       select -add $combineParent;
+       parent;
+                             
+       makeIdentity -apply true -t 1 -r 1 -s 1 -n 0 -pn 1;
+       parent -w;
+   }
+   
+   proc TestCombineTextField (string $nameParentTextField)
+   {
+        string $objectParent = `textField -q -tx $nameParentTextField`;
+        
+        if($objectParent == "")
+        {
+            SantiSuperCombiner;
+        }
+        else
+        {
+            SantiSuperCombinerWithParent $objectParent;
+        }
+               
+   }
+   
+   proc AddSelToTexField ( string $parentTextFieldName)
+   {
+        string $sel[] = `ls -sl`;
+        string $object = $sel[0];
+        
+        
+        if( size($sel) == 0)
+        {
+           print "No object is selected \n"; 
+        }
+        else
+        {
+          textField -e -tx $object $parentTextFieldName; 
+        }
+   }
+   
+   proc ClearTextField (string $parentTextFieldNameToClear)
+   {
+       textField -e -tx "" $parentTextFieldNameToClear;     
+   }
+}

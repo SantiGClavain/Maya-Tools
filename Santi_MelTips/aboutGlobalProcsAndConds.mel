@@ -1,0 +1,60 @@
+// list all the existing conditions and print them
+// nicely
+/*
+Las "conditions" de una escena son todas aquellas condiciones que podemos usar para poder ejecutar el comando scriptJob sin necesidad de mandar ejecutar un script
+ejemplos de conditions sería "timeChanged" y ejecutaría un script que especifiquemos a través del scriptJob cuando deslizamos el tiempo por el Timeline de Maya.
+*/
+string $conds[] = `scriptJob -listConditions`;
+int $i;
+for ( $i=0; $i < size($conds); $i++ ){
+    print( $conds[$i]+"\n" );
+}
+//end
+
+
+/*
+A continuación un ejemplo sencillo y poco destructivo de como aplicar una condición a un script. En el ejemplo
+cada vez que movemosla barra de tiempo se jecutará un script llamado ImprimirTiempo que nos imprimirá en consola 
+el valor del frame al que hemos movido
+*/
+
+global proc ImprimirTiempo()
+{
+    int $tiempo = `currentTime -q`;
+    
+    print ("Tiempo cambiado a " + string($tiempo) + "\n");    
+}
+
+scriptJob -e "timeChanged" "ImprimirTiempo";
+
+/*
+Mucho ojo con estas cosas porque ahora tendremos un script ejecutandose de forma global hasta que reiniciemos el maya. Si queremos dejar de ejecutar dicho script
+deberemos buscarlo usando el comando "scriptJob -listJobs", que nos enlistará los jobsque hay ejecutados en escena y de entre ellos debemos buscar el indice en el 
+que está colocado el script que hemos cargado.
+*/
+
+string $listJobsScene[];
+$listJobsScene = `scriptJob -listJobs`;
+
+/*
+Una vez que hemos encontrado el int que corresponde al job de la larga lista (suele superar los 500 fácilmente y quedándome corto) lo tomamos (llamémosle $intJob)
+y ejecutamos el comando "scriptJob -kill $intJob -force".
+
+Normalmente si hemos cargado el script recientemente aparecerá entre los últimos de la lista
+*/
+
+scriptJob -kill $intJob -force;
+
+/*
+Si tenemos dudas si tenemos un global proc cargado en memoria podemos usar el típico método exists
+*/
+
+if (`exists globalProcExample`) {
+ print "globalProcExample is running";
+}else{
+ print "globalProcExample is not running";
+}
+
+
+
+

@@ -1,0 +1,34 @@
+/*
+drawAnimationCurve by Nicolas d'Haussy
+Description : Draws curves from animation translation data of selected object(s)
+Usage : Source this script,  select one or more animated object(s) and type function giving your parameters.
+Note : Step parameter defines the curve definition
+*/
+
+
+global proc drawAnimationCurve(int $step, int $startFrame, int $endFrame) {
+
+	if($step < 1)  { error("drawAnimationCurve : the step argument must be at least higher than 1.\n"); }
+
+	string $selection[] = `ls -sl`;
+
+	for($object in $selection) {
+
+		string $animationDrawnCurve = `curve -p 0 0 0 -n ($object + "_animationDrawnCurve")`;
+
+		for($n = $startFrame; $n <= $endFrame; $n+=$step) {
+
+			currentTime -e $n;
+
+			// Could get those values using another method such as xform
+			float $x = `getAttr ($object + ".tx")`;
+			float $y = `getAttr ($object + ".ty")`;
+			float $z = `getAttr ($object + ".tz")`;
+
+			curve -a -p $x $y $z $animationDrawnCurve;
+		}
+
+		delete ($animationDrawnCurve + ".cv[0]"); // Deletes the first point created to initiate teh curve
+		print($object + " animation curve drawn.\n");
+	}
+}

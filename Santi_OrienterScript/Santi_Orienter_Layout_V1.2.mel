@@ -1,0 +1,422 @@
+//SANTI ORIENTER TOOL V1.2//
+/*
+Esta es una aplicación que nos permite abrir un Layout para poder definir a través de tres textFields un nuevo pivot así como la normal y el pole Vector 
+para asignarlo al objeto que tengamos sleccionado cuando le demos al botón verde de Orient Object.
+
+V1.1 Se ha cambiado el botón "View Locators" por otro que se llama "Set Aimer Locators" que crea un set de locators que se puede usar no solo para previsualizar sino como "Fast Rig" 
+y orientar el objeto a través del Y_Axis como si fuera un Aimer
+
+V1.2 Se a añadido en cada columna de textField Buttons un botón para generar un cluster en la selección que haya en el texField de turno. Tambien se ha añadido al final un botón para crear clusters con la selección actual
+*/
+//SANTI ORIENTER TOOL//
+{
+  	string $windowName = "Santi_Orienter_Tool";
+	if (`window -exists $windowName`)        //init Singleton
+	{
+	  deleteUI $windowName;  
+	}                                         //end Singleton
+	window -t "Santi_Orienter_Tool_V1.2" -wh 300 200 $windowName;
+	
+    columnLayout -cal "center" -mar 25 -rs 20;
+    //columnLayout -cal "center" -rs 20;
+	    text -l "AIMER CENTER POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 2;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollCenterSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollCenterSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollCenterSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollCenterSelectedList");   
+	        setParent..;
+            textScrollList -numberOfRows 5 -allowMultiSelection true -showIndexedItem 3 "SantiTextScrollCenterSelectedList";  
+	    setParent..; 
+	    text -l "AIMER TARGET POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 2;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollYAxisSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollYAxisSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollYAxisSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollYAxisSelectedList");   
+	        setParent..;
+        	string $yAxisTScroll = `textScrollList -numberOfRows 5 -allowMultiSelection true
+            -showIndexedItem 3 "SantiTextScrollYAxisSelectedList"`;
+	    setParent..;
+	    
+	    text -l "AIMER PV POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 2;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollXAxisSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollXAxisSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollXAxisSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollXAxisSelectedList");
+	        setParent..;
+        	textScrollList -numberOfRows 5 -allowMultiSelection true
+            -showIndexedItem 3 "SantiTextScrollXAxisSelectedList";
+	    setParent..;    
+  	rowLayout -nc 3 -cw2 125 125;
+    		button -label "Orient Object" -w 100 -h 20 -bgc 0 0.5 0 -c ("CheckOrienter SantiTextScrollCenterSelectedList SantiTextScrollYAxisSelectedList SantiTextScrollXAxisSelectedList 0"); // create a button
+    		button -label "Set Aimer Locators" -w 100 -h 20 -bgc 0 0 0.5 -c ("CheckOrienter SantiTextScrollCenterSelectedList SantiTextScrollYAxisSelectedList SantiTextScrollXAxisSelectedList 1"); // create a button
+//    		button -label "Create Cluster" -w 100 -h 20 -bgc 0.2 0.2 0.5 -c ("CreateCluster;" + "repeatLast -ac CreateCluster;"); // create a button SantiCreateCluster
+       button -label "Create Cluster" -w 100 -h 20 -bgc 0.2 0.2 0.5 -c ("SantiCreateCluster;" + "repeatLast -ac SantiCreateCluster;");
+    	setParent..;
+    	
+    	rowLayout -nc 3 -cw2 125 125;
+    		button -label "Freeze Scale" -w 100 -h 20 -bgc 0.3 0.5 0.8 -c ("OrienterFreezeScale"); // create a button
+    		button -label "Clear All" -w 100 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemListAll");
+    	setParent..;
+    	 rowLayout -nc 3;
+	        		button -label "Get Shader" -w 75 -h 20 -c ("getSurfaceShader SantiShaderList");
+	        		button -label "Set Shader" -w 75 -h 20 -c ("AssignShader SantiShaderList"); 	        		
+        	textField -w 150 -editable false "SantiShaderList";
+	    setParent..;    
+        
+
+	showWindow $windowName;
+	window -e -wh 340 580 $windowName;
+	
+    global proc AddItemList(string $textScrollListName)
+    {
+        string $selList[] = `ls -sl`;
+        int $i;
+        for ($i = 0; $i<size($selList); $i++)
+        {
+            textScrollList -e -append $selList[$i] $textScrollListName;
+        }
+        
+    }
+    
+    global proc QuitItemList(string $textScrollListName)
+    {
+        int $indexItem[] = `textScrollList -q -sii $textScrollListName`;
+        int $i;
+        for ($i = 0; $i < size($indexItem); $i++)
+        {
+            textScrollList -e -rii $indexItem[$i] $textScrollListName;    
+        }        
+    }
+    
+    global proc ClearItemList (string $textScrollListName)
+    {
+        textScrollList -e -ra $textScrollListName;
+    }
+    
+    global proc ClearItemListAll ()
+    {
+        textScrollList -e -ra "SantiTextScrollCenterSelectedList";
+        textScrollList -e -ra "SantiTextScrollYAxisSelectedList";
+        textScrollList -e -ra "SantiTextScrollXAxisSelectedList";
+    }
+    
+    global proc string CreateLoc (string $textScrollListName, string $locName, string $targetObject)
+    {
+        string $parentObject;
+        int $isParent = 1;
+        
+        string $listRelativesTargetObject[] = `listRelatives -p $targetObject`;
+        
+        if ($listRelativesTargetObject[0] != "")
+        {
+            $parentObject = $listRelativesTargetObject[0];
+        }
+        else
+        {
+            $isParent = 0;
+        }
+        
+        select -clear;
+        int $i;
+        string $allItems[] = `textScrollList -q -ai $textScrollListName`;
+        
+        for($i = 0; $i<size($allItems); $i++)
+        {        
+            select -add $allItems[$i];
+        }
+        
+        CreateCluster;
+        
+        string $cluster[] = `ls -sl`;    
+        string $loc[] = `spaceLocator -n $locName`;
+        if($isParent == 1)
+        {
+            $loc = `parent $loc $parentObject`;
+        }    
+        select -cl;
+        
+        select -add $cluster[0];
+        select -add $loc[0];
+        
+        string $pointCons[] = `pointConstraint`;
+        
+        delete $cluster; //Eliminando este target eliminamos tambien el constraint, no hace falta ejecutar otra vez delete
+        
+        return $loc[0];               
+    }
+    
+    global proc CheckOrienter(string $centerScrollListName, string $yAxisScrollListName, string $poleAxisScrollListName, int $checkLocators )
+    {
+      int $centerScrollListNameSize = `textScrollList -q -ni $centerScrollListName`;
+      int $yAxisScrollListNameSize = `textScrollList -q -ni $yAxisScrollListName`;
+      int $poleAxisScrollListNameSize = `textScrollList -q -ni $poleAxisScrollListName`;
+      
+      string $center;
+      string $yAxis;
+      string $poleAxis;
+      
+      string $sel[] = `ls -sl`;
+      string $targetObject = $sel[0];
+    
+      if($targetObject != "")
+      {    
+          if($centerScrollListNameSize == 0)            //COND1 primero mira si el textField contien algo, si está vacío seleccionará el primer objeto que hay en el selection list
+          {   
+            print "\n Warning: Center Selection is empty, using Target Object center";     
+            $centerSelList = `spaceLocator -n "Center_Position_Loc"`;
+            $center = $centerSelList[0];
+            
+            select -cl;    
+            select -add $targetObject;
+            select -add $center;
+    
+            string $pointCons[] = `pointConstraint`;
+            delete $pointCons;
+            
+          }
+          else
+          {
+              $center = `CreateLoc $centerScrollListName "Center_Position_Loc" $targetObject`;
+          }
+        
+         if($yAxisScrollListNameSize == 0)        //COND2 Mira si hay algun elemento dentro del texField, si no hay nada el programa no debería avanzar y avisar de esta falta
+         {
+            print "\n Error: There is no element to set the Normal Vector";
+      
+         }
+         else
+         {
+            $yAxis = `CreateLoc $yAxisScrollListName "Y_Axis_Loc" $targetObject`; 
+         }
+         
+         if($poleAxisScrollListNameSize == 0)    //COND3 Mira si hay algún elemento que funcione de pole vector, si no hay ninguno, el programa puede avanzar pero sin especificar Pole Vector
+         {
+            print "\n Warning: Pole Vector is empty, using Scene Up";
+         }
+         else
+         {
+            $poleAxis = `CreateLoc $poleAxisScrollListName "Pole_Axis_Loc" $targetObject`; 
+         }
+         
+         if($yAxis != "")
+         {
+             if($checkLocators == 0)
+             {
+                 print ("\n Running SANTI_ORIENTER");
+                 OrientPivot $targetObject $center $yAxis $poleAxis;
+             }
+             else if($checkLocators == 1)
+             {
+                 print ("\n Running Aimer Setup \n");
+                 CreateAimerSetup $targetObject $center $yAxis $poleAxis;
+             }
+         }
+      }
+      else
+      {
+          print "\n Orientator Error: Theres is no target object selected to set center";
+      } 
+        
+      
+    }
+    
+    global proc OrientPivot(string $targetObjectName, string $centerName, string $yAxisName, string $poleAxisName)
+    {
+        select -cl;
+        select $yAxisName;
+        select -add $centerName;
+        
+        if ($poleAxisName != "")
+        {
+            aimConstraint -w 1 -aim 0 1 0 -u 1 0 0 -wuo $poleAxisName -wut "object"; 
+        }
+        else
+        {
+            aimConstraint -w 1 -aim 0 1 0 -u 1 0 0 -wut "scene"; 
+        }
+    
+        float $orientVector[] = `xform -query -ws -rotation $centerName`;
+        float $positionVector[] = `xform -q -ws -pivots $centerName`;
+    
+    
+        
+        select -cl;
+        select $targetObjectName;
+        bakeCustomOrient $orientVector[0] $orientVector[1] $orientVector[2];
+        xform -ws -piv $positionVector[0] $positionVector[1] $positionVector[2] $targetObjectName;
+      
+        //Cleaning remains
+        delete $centerName;
+        delete $yAxisName;
+        delete $poleAxisName; 
+                         
+        }
+        
+    global proc CreateAimerSetup(string $targetObjectName, string $centerName, string $aimerName, string $poleAxisName)
+    {
+        string $parentName[] = `duplicate -n ($centerName + "_Aimer_Setup") $centerName`;
+        string $centerNameParent[] = `parent $centerName $parentName[0]`;
+        $centerName = $centerNameParent[0];
+        string $aimerNameParent[] = `parent $aimerName $parentName[0]`;
+        $aimerName = $aimerNameParent[0];
+        select -cl;
+        select $aimerName;
+        select -add $centerName;
+    
+        if ($poleAxisName != "")
+        {
+            aimConstraint -w 1 -aim 0 1 0 -u 1 0 0 -wuo $poleAxisName -wut "object";
+            select -cl;
+            select $centerName;
+            select -add $poleAxisName;
+            string $poleAimConst[] = `aimConstraint -w 1 -aim 0 -1 0`;
+            delete $poleAimConst;
+            parent $poleAxisName $parentName[0];
+            string $poleAxisNameParent[] = `pickWalk -d down`;
+            $poleAxisName = $poleAxisNameParent[0];
+            
+            setAttr ($poleAxisName + ".overrideEnabled") 1;
+            setAttr ($poleAxisName + ".overrideColor") 5;    
+            
+        }
+        else
+        {
+            aimConstraint -w 1 -aim 0 1 0 -u 1 0 0 -wut "scene";
+            
+        }
+            
+    
+        float $orientVector[] = `xform -query -ws -rotation $centerName`;
+        
+        rotate $orientVector[0] $orientVector[1] $orientVector[2] $aimerName;    
+    
+        setAttr ($centerName + "Shape.localScaleX") 0.2;
+        setAttr ($centerName + "Shape.localScaleY") 0.2;
+        setAttr ($centerName + "Shape.localScaleZ") 0.2;
+        
+        setAttr ($centerName + "Shape.overrideEnabled") 1;
+        setAttr ($centerName + "Shape.overrideColor") 17;   
+        
+        setAttr ($aimerName + "Shape.overrideEnabled") 1;
+        setAttr ($aimerName + "Shape.overrideColor") 13;          
+        
+        select -cl;
+        select $targetObjectName;
+        select -add $centerName;        
+        getUIComponentDockControl("Tool Settings", false);
+
+        print "Aimer Setup Created";               
+    }
+    
+    global proc OrienterCreateCLuster (string $textScrollListName)
+    {
+           
+        select -clear;
+        int $i;
+        string $allItems[] = `textScrollList -q -ai $textScrollListName`;
+        
+        for($i = 0; $i<size($allItems); $i++)
+        {        
+            select -add $allItems[$i];
+        }
+        
+        CreateCluster;
+    }
+    
+    global proc OrienterFreezeScale ()
+    {
+        makeIdentity -apply true -t 0 -r 0 -s 1 -n 0 -pn 1;
+    }
+    
+    proc getSurfaceShader (string $shaderListName) 
+    {
+    
+        string $selList[] = `ls -sl`;
+        select -r $selList[0]; 
+        //string $myShapeNode[] = `listRelatives -children -shapes $selList[0]`;
+        string $myShapeNode[] = `pickWalk -d down`;
+        string $mySGs[] = `listConnections -type shadingEngine $myShapeNode[0]`;
+        string $surfaceShader[] = `listConnections ($mySGs[0] + ".surfaceShader")`;
+        
+        textField -e -text $surfaceShader[0] $shaderListName;
+    //textScrollList -e -append $surfaceShader[0] $shaderListName;
+    
+    //return $surfaceShader[0];
+    }
+    
+    global proc AssignShader( string $materialName )
+    {
+    
+    // current selection
+    string $objectName[] = `ls -sl -fl`;
+    int $numberOfObjects = size($objectName);
+    
+    if($numberOfObjects != 0 )
+        {
+            for($i=0; $i<$numberOfObjects; $i++)
+            {
+            // select object
+            select -r $objectName[$i];
+            // assign material
+            hyperShade -assign $materialName;
+            }
+        } 
+        else 
+        {
+         print "No object selected";
+         
+        }
+    
+    select -r $objectName;
+    
+    }
+    
+    global proc SantiCreateCluster()
+    { 
+        string $currentFocusPanel = `getPanel -withFocus`; 
+        CreateCluster;
+        print $currentFocusPanel;
+        setFocus $currentFocusPanel;
+        select -cl;        
+    }
+ 
+}
+
+/*
+/////////////////////////////////////////////////////
+// mvAssignMaterial (string $materialName)
+// assigns $materialName to current scene selection
+
+global proc AssignShader(string $textFieldName )
+{
+string $materialName = `textField -q -text $textFieldName`;
+// current selection
+string $objectName[] = `ls -sl -fl`;
+int $numberOfObjects = size($objectName);
+
+if($numberOfObjects != 0 )
+    {
+        for($i=0; $i<$numberOfObjects; $i++)
+        {
+        // select object
+        select -r $objectName[$i];
+        // assign material
+        hyperShade -assign $materialName;
+        }
+    } 
+    else 
+    {
+     print "No object selected";
+     
+    }
+
+select -r $objectName;
+
+}
+*/

@@ -1,0 +1,1446 @@
+{
+    // Variable para almacenar el nombre de la ventana
+    string $layoutWindow = "Santi_Drivekeyer";
+    int $widthWindow = 570;
+    int $heighthWindow = 280;
+
+    // Comprobamos si la ventana ya existe mediante singleton
+    if (`window -exists $layoutWindow`) {
+        // Si existe, la eliminamos
+        deleteUI $layoutWindow;
+        flushIdleQueue; // Limpiamos la cola de tareas pendientes
+    }
+
+        // Creamos la ventana
+    window -title "Santi Driver Keyer Layout" $layoutWindow;
+
+    // Creamos un layout dentro de la ventana
+    columnLayout -mar 20 -adj 1 "ParentColumnLayout";
+
+
+        // Creamos la primera fila de elementos
+        rowLayout -numberOfColumns 4 -cat 2 "left" 20  -cat 3 "left" 5 -cat 4 "left" 5 "FirstRow";
+            // Creamos el textFieldGroup
+            string $driverObjectTextFieldGroup = `textFieldGrp -label "Driver Object" -w 320 "TextFieldDriverObject"`;
+            // Creamos el botón "Get"
+            string $getButton = `button -label "Get" -command ("getSelectedObject(\"" + $driverObjectTextFieldGroup + "\")") -w 60 "GetButton"`;
+            // Creamos el botón "Clear"
+            string $clearButton = `button -label "Clear" -command ("clearTextField(\"" + $driverObjectTextFieldGroup + "\")")-w 60 "ClearButton"`;
+            // Creamos el botón select
+            string $selectDriverButton = `button -label "Select" -command ("selectDriver(\"" + $driverObjectTextFieldGroup + "\")") -w 60 "SelectDriverButton"`;
+        setParent..;
+
+
+        // Creamos la segunda fila de elementos
+        rowLayout -numberOfColumns 4 -mar 20 -columnAlign 1 "left" "SecondRow";
+            // Creamos el textFieldGrp "Driver Parameter"
+            string $driverParameterTexFieldGrp = `textFieldGrp -label "Driver Parameter" -w 250 -text "" "TextFieldDriverParameter"`;
+            // Creamos el check "0 to 1"
+            string $isZeroToOneCheckBox = `checkBox -label "0 to 1" -value 1 "isZeroToOneName"`;
+            // Creamos los intFields
+            string $intMin = `intField -value 0 -enable 0 -w 50 "intMinValue"`;
+            string $intMax = `intField -value 1 -enable 0 -w 50 "intMaxValue"`;
+
+            //Editamos los comandos On Off del CheckBox con referencia a los InFields anteriores
+            checkBox -e -onCommand ("toggleMinMaxFields 1 " + $intMin + " " + $intMax) -offCommand ("toggleMinMaxFields 0 " + $intMin + " " + $intMax ) $isZeroToOneCheckBox;
+            // Creamos otros elementos de la segunda fila...
+        setParent..;
+
+        // Creamos la tercera fila de elementos
+        rowLayout -numberOfColumns 4 "ThirdRow";
+            //Creamos el label a pelo del scrollList - Los espacios extra es para recolocar la fila de elementos que se crean muy pegados
+            text "                        Selection List  ";
+            // Creamos el textFieldGroup
+            string $selectionTextFieldGroup = `textScrollList -w 180 -h 80 -selectCommand ("selectFromScrollList(\"TextScrollSelection\")")  -allowMultiSelection 1 "TextScrollSelection"`;
+            //Creamos un colummnLayout de botones que ne línea queda muy mal
+            columnLayout -adjustableColumn 1 -mr4 20 10 0 50 "SelectionListbuttonLayout" ;
+                // Creamos el botón "Get"
+                string $addSelButton = `button -label "Add" -command ("AddSelectionToScrollList(\"" + $selectionTextFieldGroup + "\")") -w 60 "AddSelButton"`;
+                // Creamos el botón "Clear"
+                string $removeSelButton = `button -label "Remove" -command ("RemoveSelectionFromScrollList(\"" + $selectionTextFieldGroup + "\")")-w 60 "RemoveSelButton"`;
+                string $clearSelButton = `button -label "Clear" -command ("ClearScrollList(\"" + $selectionTextFieldGroup + "\")")-w 60 "ClearSelButton"`;        
+            setParent..;
+        setParent..;
+
+        rowLayout -numberOfColumns 2 "FourthRow";
+            text -label "" -width 132;
+            // Creamos el checkBox "Backup"
+            string $isBackup = `checkBox -label "Create Backup Animation Curve" -value 0 "isBackup"`;
+        setParent..;    
+
+        // Creamos la cuarta fila de elementos
+        rowLayout -numberOfColumns 5 -mar 20 "FifthRow";
+            // Columna vacía a la izquierda
+            string $emptyColumn1 = `text -label "" -width 200`;
+            // Botón "Start"
+            string $startButton = `button -label "Start" -command ("startProcess " + $driverObjectTextFieldGroup + " " + $driverParameterTexFieldGrp + " " + $isZeroToOneCheckBox + " " + $intMin + " " + $intMax + " " + $selectionTextFieldGroup + " " + $isBackup) -width 100 "StartButton"`;
+            string $testButton = `button -label "Test" -command ("selectpCube9") -width 100 "TestButton"`;
+            string $addParamButton = `button -label "Add Param" -command ("AddParamButtonCommand \"TextFieldDriverObject\"") -width 100 "AddParamButton"`;
+            // Columna vacía a la derecha
+            string $emptyColumn2 = `text -label "" -width 200`;
+        setParent..;        
+
+    setParent..;
+
+    // Mostramos la ventana
+    showWindow $layoutWindow;
+    window -e -widthHeight $widthWindow $heighthWindow $layoutWindow;
+
+    SetWindow;
+
+    //
+    //
+    //LISTA DE PROCESOS
+    //AQUI PONEMOS LOS PROCESOS QUE HACE FUCNIONAR LA LOGICA QUE PERMITE REALIZAR LA FUNCION DEL SCRIPT
+    //
+    //
+
+    //
+    //  PROCESOS PARA MODIFICAR LOS INPUTS DE LA VENTANA DE FORMA USER FRIENDLY
+    //
+    //
+
+    //creamos un proc para seleccionar un objeto llamado pCube9
+
+    
+    // Definimos la función para togglear los intFields
+    proc toggleMinMaxFields(int $isChecked, string $intMinFieldName, string $intMaxFieldName) {
+        // Si el check está seleccionado, deshabilitamos los intFields y reiniciamos sus valores
+        print ("Checker is " + $isChecked);
+        if ($isChecked) {
+            intField -edit -enable 0 -value 0 $intMinFieldName;
+            intField -edit -enable 0 -value 1 $intMaxFieldName;
+        } else {
+            // Si el check no está seleccionado, habilitamos los intFields
+            intField -edit -enable 1 $intMinFieldName;
+            intField -edit -enable 1 $intMaxFieldName;
+        }
+    }
+
+    // Definimos la función para obtener el objeto seleccionado
+    proc getSelectedObject(string $textField) {
+        // Comprobamos que solo haya un objeto seleccionado
+        string $selection[] = `ls -sl`;
+        if (size($selection) != 1) {
+            error "Debe seleccionar un solo objeto";
+            return;
+        }
+
+        // Obtenemos el nombre del objeto seleccionado
+        string $object = $selection[0];
+
+        // Crear el array con el objeto
+        string $objectArray[1];
+        $objectArray[0] = $object;
+
+        // Ponemos el nombre del objeto en el textFieldGroup
+        textFieldGrp -edit -text $object $textField;
+    }
+
+    // Definimos la función para borrar el contenido del textFieldGroup
+    proc clearTextField(string $textField) {
+        // Borramos el contenido del textFieldGroup
+        textFieldGrp -edit -text "" $textField;
+    }
+
+    // Definimos la función para anadir elementos seleccionados al scrollList sin que se repitan los elementos
+    proc AddSelectionToScrollList(string $textScrollList) {
+        // Tomamos la selección de elementos en escena
+        string $selection[] = `ls -sl`;
+
+        // Obtenemos la lista actual de elementos en el textScrollList
+        string $currentList[] = `textScrollList -q -ai $textScrollList`;
+
+        // Anadimos la selección a la lista, evitando elementos repetidos
+        for ($i = 0; $i < size($selection); $i++) {
+            $found = 0;
+            for ($j = 0; $j < size($currentList); $j++) {
+                if ($selection[$i] == $currentList[$j]) {
+                    $found = 1;
+                    break;
+                }
+            }
+            if (!$found) {
+                textScrollList -e -append $selection[$i] $textScrollList;
+            }
+        }
+    }
+
+    // Definimos la función para eliminar del scrollList los elementos que tenemos seleccionados en él
+    proc RemoveSelectionFromScrollList(string $textScrollList) {
+        // Tomamos la selección de elementos en el textScrollList
+        string $selection[] = `textScrollList -q -si $textScrollList`;
+
+        // Eliminamos la selección del textScrollList
+        for ($i = 0; $i < size($selection); $i++) {
+            textScrollList -e -removeItem $selection[$i] $textScrollList;
+        }
+    }
+
+    // Definimos la función para limpiar de elementos el scrollList
+    proc ClearScrollList(string $textScrollList) {
+        // Limpiamos el textScrollList
+        textScrollList -e -ra $textScrollList;
+    }
+
+    proc string[] getScrollListObjects(string $scrollListName) {
+        string $objects[];
+        $objects =  `textScrollList -q -allItems $scrollListName`;
+        
+        return $objects;
+    }
+
+    proc selectFromScrollList(string $textScrollListName)
+    {
+        // Limpiar la selección actual
+        select -cl;
+        
+        // Obtener el elemento seleccionado
+        string $selectedItem[] = `textScrollList -query -selectItem $textScrollListName`;
+        
+        // Verificar si hay algún elemento seleccionado
+        if (size($selectedItem) > 0)
+        {
+            // Seleccionar el objeto
+            select -r $selectedItem[0];
+        }
+    }
+
+    proc selectDriver(string $textFieldGrpName)
+    {
+        // Limpiar la selección actual
+        select -cl;
+        
+        // Obtener el texto del textFieldGrp
+        string $objectName = `textFieldGrp -query -text $textFieldGrpName`;
+        
+        // Verificar si hay texto
+        if ($objectName != "")
+        {
+            // Seleccionar el objeto
+            select -r $objectName;
+        }
+    }
+
+    //
+    //
+    //  PROCESOS QUE HACE FUNCIONAR LA LOGICA DEL SCRIPT DESDE LA SOMBRA
+    //
+    //
+
+
+    //
+    // Definimos la función startProcess - CHECKEO DE REQUISITOS DESDE EL LAYOUT ANTES DE ARRANCAR LA CADENA PRINCIPAL DE PROCESOS
+    //
+
+    proc startProcess(string $driverObjectTextFieldGrpName, string $driverParameterTexFieldGrpName, string $isZeroToOneName, string $intMinName, string $intMaxName, string $scrollListSelectionName, string $isBackupName) 
+    {
+        // Comprobamos si el textField del "Driver Object" está vacío
+        string $driverObject = `textFieldGrp -query -text $driverObjectTextFieldGrpName`;
+        select -replace $driverObject;
+        if ($driverObject == "") {
+            // Si está vacío, lanzamos un aviso
+            warning "No hay un Driver Object válido";
+            return;
+        }
+
+        // Intentamos seleccionar el objeto que corresponde al contenido
+        string $selection[] = `ls -sl $driverObject`;
+        if (size($selection) == 0) {
+            // Si no se selecciona ninguno, lanzamos un aviso
+            warning "No hay un Driver Object válido";
+            return;
+        }
+
+        // Comprobamos si el Driver Parameter está vacío
+        string $driverParameter = `textFieldGrp -query -text $driverParameterTexFieldGrpName`;
+        if ($driverParameter == "") {
+            // Si está vacío, lanzamos un aviso
+            warning "El Driver Parameter está vacío";
+            return;
+        }
+
+        // Obtener el valor del checkbox isZeroToOne
+        int $isZeroToOne = `checkBox -query -value $isZeroToOneName`;
+
+        // Tomamos los valores de los intFields
+        int $minValue = `intField -query -value $intMinName`;
+        int $maxValue =  `intField -query -value $intMaxName`;
+
+        if ( $minValue >= $maxValue){
+            //Si el valor mínimo es mayor que el valor máximo lanzamos un aviso
+            warning "El valor minimo no debe ser igual o mayor que el valor maximo";
+            return;
+        }
+        
+        //string $selectionScrollList[] = `textScrollList -q -ai $scrollListSelectionName`;
+        string $selectionScrollList[] = `getScrollListObjects $scrollListSelectionName`;
+
+        if (size($selectionScrollList) == 0) {
+            //Si el Selection List esta vacio lanzamos un aviso 
+            warning "El Selection List no puede estar vacio";
+            return;
+        }
+
+        string $selectionDrivenObjects[] = $selectionScrollList;
+
+        int $isBackupValue = `checkBox -query -value $isBackupName`;
+
+        // Mandamos un mensaje que diga "Ejecutando TimelineToDrivenKey (Driver Object, Driver Parameter, $intMin, $intMax )"
+        print ("Ejecutando setDriverObjectParameter (" + $driverObject + ", " + $driverParameter + ", " + $minValue + ", " + $maxValue + ") con la lista de seleccion");
+
+        string $driverParameterArray[] = `setDriverObjectParameter $driverObject $driverParameter $minValue $maxValue $isZeroToOne $isBackupValue`;
+        string $driverParameterPath = $driverParameterArray[0];
+        string $plusNode = $driverParameterArray[1];
+
+        int $timelineBoundaries[] = `setKeysInBoundariesTimeline $selectionDrivenObjects`;
+
+
+        /*
+        if (`checkBox -query -value $isBackupName`)
+        {
+            createAnimationBackup $selectionDrivenObjects;
+        }
+        */
+
+        //setDrivenKeyInTimeline $driverParameterPath $selectionDrivenObjects $timelineBoundaries[0] $timelineBoundaries[1];
+        //setRangeDrivenKeys $driverParameterPath $scrollListSelectionName $timelineBoundaries[0] $timelineBoundaries[1] $isZeroToOne $plusNode;
+        if ($isBackupValue == 1)
+        {
+            connectDrivenWithBackup $driverParameterPath $driverObject $scrollListSelectionName $isZeroToOne $plusNode;
+        }
+        else
+        {
+            connectDrivenWithoutBackup $driverParameterPath $driverObject $scrollListSelectionName $isZeroToOne $plusNode;
+        }
+    }
+
+    //
+    // CADENA PRINCIPAL DE PROCESOS
+    // CADENA PRINCIPAL DE PROCESOS
+    //
+
+    // setDriverObjectParameter - Proceso principal que se encarga de crear el parámetro en el Driver Object y de seguir con la cadena de procesos.
+    proc string[] setDriverObjectParameter(string $driverObjectName, string $driverParameterName, int $minParameterValue, int $maxParameterValue, int $isZeroToOneValue, int $isBackupValue) 
+    {
+        string $result[];
+        // Seleccionar el objeto $driverObjectName de manera exclusiva
+        select -r $driverObjectName;
+
+        // Verificar si el parámetro ya existe
+        if (`attributeExists $driverObjectName $driverParameterName`) {
+            // Editar los valores mínimos y máximos del parámetro existente
+            setAttr ($driverObjectName + "." + $driverParameterName) -min $minParameterValue -max $maxParameterValue $driverObjectName;        
+        }
+        else {
+            // Crear un parámetro float con el nombre $driverParameterName
+            addAttr -ln $driverParameterName -nn $driverParameterName -at double -min $minParameterValue -max $maxParameterValue $driverObjectName;
+            setAttr -e -keyable true ($driverObjectName + "." + $driverParameterName);
+        }
+
+        if($isBackupValue == 1)
+        {
+            //Añadimos una booleana llamada isDrivenKey
+            addAttr -ln "isDrivenKey" -at long -min 0 -max 1 -defaultValue 1 $driverObjectName;
+            setAttr -e-keyable true ($driverObjectName + ".isDrivenKey");
+        }
+            
+
+        if($isZeroToOneValue == 1)
+        {
+            //creamos los nodos multiplyDivide y plusMinusAverage
+            string $nodes[] = `CreatePlusMultiplyNodes`;
+            
+            //Conectamos el driver al multiplyDivide
+            connectAttr ($driverObjectName + "." + $driverParameterName) ($nodes[0] + ".input1X");        
+            $result[1] = $nodes[1];
+            $result[0] = ($nodes[1] + ".outFloat");
+            return $result;
+        }
+        
+        $result[0] = ($driverObjectName + "." + $driverParameterName);
+        return $result;
+    }
+
+    // setKeysInBoundariesTimeline - Proceso que se encarga de crear un keyframe en los parametros animados de los objetos seleccionados y en el rango del Timeline actual.
+    proc int[] setKeysInBoundariesTimeline(string $objectsArray[]) 
+    {
+        // Obtener los valores del rango mínimo y máximo del Timeline actual
+        int $timelineBoundaries[] = `getCurrentTimelineBoundaries`;
+
+        // Mover el currentTime al $tMin
+        int $tMin = $timelineBoundaries[0];
+        int $tMax = $timelineBoundaries[1];
+
+        currentTime $tMin;
+
+        keyActiveKeys $objectsArray;
+
+        // Una vez que se hayan comprobado los keys de los objetos seleccionados en el $tMin,
+        // cambiar el currentTime al $tMax y volver a hacer la misma comprobación sobre el array $objectsArray
+        currentTime $tMax;
+        keyActiveKeys $objectsArray;
+
+        // Una vez que hayamos metido los keys en los rangos del Timeline volvemos al frame inicial del rango para facilitar el correcto funcionamiento del resto de procesos
+        currentTime $tMin;
+
+        return {$tMin, $tMax};
+    }
+
+    // getCurrentTimelineBoundaries - Proceso que se encarga de obtener el rango del Timeline actual
+    proc int[] getCurrentTimelineBoundaries()
+    {
+        int $minFrame = `playbackOptions -q -minTime`;
+        int $maxFrame = `playbackOptions -q -maxTime`;
+        
+        return {$minFrame, $maxFrame};
+    }
+
+    proc keyActiveKeys(string $objectsArray[])
+    {
+        int $timeCurrent = `currentTime -q`;
+        // Recorrer cada objeto en el array
+        for ($obj in $objectsArray)
+        {
+            // Obtener todos los parámetros del objeto que estén conectados a una animation curve
+            string $params[] = `listConnections -s 1 -d 0 -t animCurve $obj`;
+            
+            // Recorrer cada parámetro
+            for ($param in $params)
+            {
+                // Meter un key en el currentTime
+                setKeyframe -t $timeCurrent $param;
+            }
+        }
+    }
+
+    //
+    // CADENA PRINCIPAL DE PROCESOS - END
+    // CADENA PRINCIPAL DE PROCESOS - END
+    //
+
+    //
+    //  COPIA DE SEGURIDAD EN UNA CAPA DE ANIMACION
+    //  COPIA DE SEGURIDAD EN UNA CAPA DE ANIMACION
+    //
+
+    // createAnimationBackup - Proceso que se encarga de crear un backup de las animaciones de los objetos seleccionados. Es un proceso simple pero dificil de recrear en codigo, por lo está compuesto por una serie de procesos concatenados.
+    proc string createAnimationBackup(string $objects[]) 
+    {
+        string $backupLayer = "DrivenAnimationBackupLayer";
+        print("// Iniciando createAnimationBackup\n");
+        
+        // Crear la capa (si existe, Maya la renombrara automaticamente)
+        string $newLayer = `animLayer $backupLayer`;
+        print("// Capa creada: " + $newLayer + "\n");
+        // Actualizar la variable $backupLayer con el nombre de la capa creada
+        $backupLayer = $newLayer;    
+        
+        // Obtener la capa de animación actual
+        string $currentAnimLayer = `getCurrentAnimationLayer`;
+        if($currentAnimLayer == ""  )
+        {
+            print ("No hay ninguna capa de animación activa\n");
+            switchAnimationLayer "BaseAnimation";
+            $currentAnimLayer = "BaseAnimation";
+            print("Se ha seleccionado la capa BaseAnimation\n");
+        }
+
+        print("// Capa de animación actual: " + $currentAnimLayer + "\n");
+
+        print("// Procesando " + size($objects) + " objetos\n");
+        
+        //Crear un proceso que nos permita meter un Key a todos los parametros animados en el KF mas a la izquierda del array de objetos.
+        // Con esta funcion se deduce la lista de parametros animados de cada objeto y saber cual es el KF mas bajo del conjunto
+
+        int $firstAndLastFrame[] = getFirstAndLastFrames($objects);
+        print("// Primer frame: " + $firstAndLastFrame[0] + "\n");
+        print("// Último frame: " + $firstAndLastFrame[1] + "\n");
+        
+        currentTime $firstAndLastFrame[1];
+        keyActiveKeys $objects;
+
+        currentTime $firstAndLastFrame[0];
+        keyActiveKeys $objects;
+
+
+        for($object in $objects )
+        {
+            addAnimatedParamToAnimLayer($object, $backupLayer);
+        }
+
+            // Configuración básica del layer
+        
+            setAttr ($backupLayer + ".override") 1;
+                
+        // Cambiar al layer base para copiar las animaciones
+        switchAnimationLayer $currentAnimLayer;
+        
+        // Para cada objeto, copiar sus claves
+        //PONER REGLA DE EXCEPCION SI NO TIENE KEYFRAMES    
+        for ($obj in $objects) 
+        {
+            if (!`objExists $obj`) continue;
+            
+            // Obtener todos los atributos keyeables del objeto
+            string $attrs[] = `listAttr -k -u -s $obj`;
+            
+            // Si no hay atributos keyeables, continuar con el siguiente objeto
+            if (size($attrs) == 0) continue;
+            
+            // Seleccionar todas las claves de los atributos
+            selectKey -clear;
+            for ($attr in $attrs) {
+                selectKey -add -k ($obj + "." + $attr);
+            }
+            
+            // Copiar las claves
+            copyKey -option "keys";
+            
+            // Verificar si se copiaron claves
+            float $selectedKeys[] = `keyframe -query -selected`;
+            if (size($selectedKeys) > 0) {
+                // Cambiar al layer de backup
+                switchAnimationLayer $backupLayer;
+                
+                // Pegar las claves
+                pasteKey -option "merge";
+                
+                // Volver al layer base
+                switchAnimationLayer $currentAnimLayer;
+                
+                print("// Copiadas animaciones de: " + $obj + "\n");
+            } else {
+                print("// No se encontraron claves para copiar en: " + $obj + "\n");
+                continue;
+            }
+        }
+        
+        // Activar el layer para ver los cambios
+        setAttr ($backupLayer + ".mute") 1;
+        print("\n// Proceso completado\n");
+        return $backupLayer;
+    }
+
+    // getCurrentAnimationLayer - Funcion para obtener informacion de las capas de animacion. Este proceso se ha hecho porque el proceso getAnimationLayer con la capa activa no funciona correctamente.
+    proc string getCurrentAnimationLayer() 
+    {
+        // Obtener todas las capas de animación
+        string $layers[] = `ls -type "animLayer"`;
+        int $numLayers = size($layers);
+
+        //Creamos la variable de retorno
+        string $activeLayer = "";
+        
+        if ($numLayers == 0) {
+            return "";
+        }
+        
+        // Revisar cada capa
+        for ($i = 0; $i < $numLayers; $i++) {
+            string $layer = $layers[$i];
+            int $isSelected = 0;
+            int $isPreferred = 0;
+            
+            // Verificar si la capa tiene el atributo selected
+            if (`attributeExists "selected" $layers[$i]`) {
+                $isSelected = `getAttr ($layers[$i] + ".selected")`;
+            }
+            
+            // Verificar si la capa tiene el atributo preferred
+            if (`attributeExists "preferred" $layers[$i]`) {
+                $isPreferred = `getAttr ($layers[$i] + ".preferred")`;
+            }
+            
+            // Si la capa está seleccionada o es preferida, anadirla
+            if ($isSelected || $isPreferred) {
+                $activeLayer = $layer;
+            }
+        }
+
+        return $activeLayer;
+    }
+
+    // switchAnimationLayer - Para seleccionar y activar una capa existente.este proceso se ha hecho ad hoc porque el proceso getAnimationLayer muchas veces me daba fallos de reconocimiento.
+    proc switchAnimationLayer(string $layerName) 
+    {
+    // Verificar si la capa existe
+    if (!`objExists $layerName`) {
+        print("Error: La capa " + $layerName + " no existe\n");
+        return;
+    }
+    
+    // Desactivar todas las capas
+    string $allLayers[] = `ls -type "animLayer"`;
+    for ($layer in $allLayers) {
+        if ($layer != $layerName) {
+            setAttr ($layer + ".selected") 0;
+            setAttr ($layer + ".preferred") 0;
+        }
+    }
+    
+    // Activar la capa deseada
+    setAttr ($layerName + ".selected") 1;
+    setAttr ($layerName + ".preferred") 1;
+    
+    print("Capa " + $layerName + " seleccionada y activada\n");
+    }
+
+    // addAnimatedParamToAnimLayer - Funcion para anadir parametros animados a una capa. 
+    proc addAnimatedParamToAnimLayer(string $objectName, string $AnimationLayer) 
+    {
+        // Verificar si el objeto existe
+        if (!objExists($objectName)) 
+        {
+            print("Error: El objeto " + $objectName + " no existe\n");
+            return;
+        }
+            
+        // Obtener todos los atributos keyeables del objeto
+        string $attrs[] = `listAttr -k -u -s $objectName`;
+        print("\nAnalizando objeto: " + $objectName + "\n");
+            
+        // Verificar cada atributo
+        for ($attr in $attrs) 
+        {
+            string $fullAttr = $objectName + "." + $attr;
+                
+            // Seleccionar las claves del atributo
+            selectKey -clear;
+            selectKey -add -k $fullAttr;
+                
+            // Verificar si el atributo tiene keyframes
+            int $keyframes = `keyframe -query -keyframeCount $fullAttr`;
+
+            if($keyframes > 0)
+            {
+                animLayer -edit -attribute $fullAttr $AnimationLayer;
+                print("Anadido atributo " + $fullAttr + " a la capa " + $AnimationLayer + "\n");
+
+                //Damos feedback sobre el atributo que hemos anadido
+                print("Anadido atributo " + $fullAttr + " a la capa " + $AnimationLayer + "\n");
+            }
+            else
+            {
+                print("El atributo " + $fullAttr + " no tiene keyframes\n");
+            }
+            
+        }
+    }
+
+
+    // getFirstAndLastFrames - Proceso que se encarga de obtener el primer y último frame entre un grupo de objetos animados
+    proc int[] getFirstAndLastFrames(string $paramArray[]) 
+    {
+        // Crear el array de retorno
+        int $firstAndLastFrame[];
+        $firstAndLastFrame[0] = 999999; // Valor inicial para el frame mínimo
+        $firstAndLastFrame[1] = -999999; // Valor inicial para el frame máximo
+        
+        // Para cada parámetro en el array
+        for ($param in $paramArray) 
+        {
+            // Obtener los frames de los keyframes (devuelve float[])
+            float $framesFloat[] = `keyframe -query $param`;
+            
+            // Si hay keyframes
+            if (size($framesFloat) > 0) 
+            {
+                // Convertir los floats a ints y obtener el primer y último frame
+                int $frameMin = int($framesFloat[0]);
+                int $frameMax = int($framesFloat[size($framesFloat)-1]);
+                
+                // Actualizar el frame mínimo si es necesario
+                if ($frameMin < $firstAndLastFrame[0]) 
+                {
+                    $firstAndLastFrame[0] = $frameMin;
+                }
+                
+                // Actualizar el frame máximo si es necesario
+                if ($frameMax > $firstAndLastFrame[1]) 
+                {
+                    $firstAndLastFrame[1] = $frameMax;
+                }
+            }
+        }
+        
+        // Si no se encontraron keyframes, devolver valores por defecto
+        if ($firstAndLastFrame[0] == 999999) 
+        {
+            $firstAndLastFrame[0] = 0;
+        }
+        if ($firstAndLastFrame[1] == -999999) 
+        {
+            $firstAndLastFrame[1] = 0;
+        }
+        
+        return $firstAndLastFrame;
+    }
+
+    //
+    //  COPIA DE SEGURIDAD EN UNA CAPA DE ANIMACION - END
+    //  COPIA DE SEGURIDAD EN UNA CAPA DE ANIMACION - END
+
+
+    //
+    //  CREAR LOS DRIVENKEYS
+    //  CREAR LOS DRIVENKEYS
+    //
+
+    proc setDrivenKeyInTimeline(string $driverParameterPath, string $selectionDrivenObjects[], int $frameMin, int $frameMax)
+    {
+        // Asegurarnos de que el currentTime esté en el frameMin
+        currentTime $frameMin;
+        
+        // Para cada objeto en el array
+        for ($obj in $selectionDrivenObjects)
+        {
+            // Obtener todos los atributos keyeables del objeto
+            string $attrs[] = `listAttr -k -u -s $obj`;
+            
+            // Para cada atributo
+            for ($attr in $attrs)
+            {
+                string $fullAttr = $obj + "." + $attr;
+                
+                // 1) Copiar los keyframes dentro del rango especificado
+                //copyKey -time ($frameMin + ":" + $frameMax) -option "keys";
+                
+                // 2) Eliminar la animación existente dentro del rango especificado
+                cutKey -time ($frameMin + ":" + $frameMax) $fullAttr;
+                
+                // 3) Establecer el driven key
+                setDrivenKeyframe -currentDriver $driverParameterPath $fullAttr;
+                
+                // 4) Pegar los keyframes copiados dentro del rango especificado
+                select -r $fullAttr;    
+                pasteKey -option "merge";
+            }
+        }
+    }
+
+    proc connectDrivenWithBackup(string $fullDriverAttr, string $driverObject, string $textScrollDriven, int $isZeroToOneValue3, string $plusNode)
+    {
+        // Obtener objetos del textScrollList
+        string $drivenObjectArray[] = `textScrollList -query -allItems $textScrollDriven`;
+        
+        // Si isZeroToOneValue3 es 1, procesar el plusNode
+        if ($isZeroToOneValue3 == 1)
+        {
+            // Actualizar el fullDriverAttr
+            $fullDriverAttr = $plusNode + ".floatA";
+        }
+        
+        // Para cada objeto en el array
+        for ($drivenObject in $drivenObjectArray)
+        {
+            // Obtener atributos animados
+            string $attrArray[] = `listAttr -k -u -s $drivenObject`;
+            
+            // Para cada atributo
+            for ($attr in $attrArray)
+            {
+                string $drivenAttr = $drivenObject + "." + $attr;
+                
+                // Verificar si está animado
+                float $times[] = `keyframe -query $drivenAttr`;
+                if (size($times) > 0)
+                {
+                    // Obtener la curva animCurveTL
+                    string $animCurveTLDriven = `GetAnimationCurveTL $drivenObject $attr`;
+                    
+                    // Crear el nombre para el nuevo animCurveTL
+                    string $animCurveTLDriver = ($animCurveTLDriven + "_Driver");
+                    
+                    // Crear el nuevo animCurveTL duplicando el original
+                    string $newAnimCurve[] = `duplicate -ic $animCurveTLDriven`;
+                    
+                    // Renombrar el nuevo animCurveTL
+                    rename $newAnimCurve[0] $animCurveTLDriver;
+                    
+                    // Obtener los límites del Timeline
+                    int $frameMin = `playbackOptions -query -minTime`;
+                    int $frameMax = `playbackOptions -query -maxTime`;
+                    
+                    // Obtener los keyframes del animCurveTLDriver
+                    float $keys[] = `keyframe -query -timeChange $animCurveTLDriver`;
+
+                    // Para cada keyframe
+                    for ($key in $keys)
+                    {
+                        // Si el tiempo está por debajo del frameMin o por encima del frameMax
+                        if ($key < $frameMin || $key > $frameMax)
+                        {
+                            // Eliminar el keyframe usando cutKey
+                            cutKey -time $key $animCurveTLDriver;
+                        }
+                    }
+                    
+
+                    // Crear el condNode
+                    string $condNode = ($driverObject + "_Condition");
+                    CreateCondNode $animCurveTLDriven $animCurveTLDriver $fullDriverAttr $drivenAttr $driverObject;
+         
+                }
+            }
+        }
+
+        select -cl;
+        select $driverObject;   
+    }
+
+    proc connectDrivenWithoutBackup(string $fullDriverAttr, string $driverObject, string $textScrollDriven, int $isZeroToOneValue4, string $plusNode)
+    {
+        // Obtener objetos del textScrollList
+        string $drivenObjectArray[] = `textScrollList -query -allItems $textScrollDriven`;
+        
+        // Si isZeroToOneValue4 es 1, procesar el plusNode
+        if ($isZeroToOneValue4 == 1)
+        {
+            // Actualizar el fullDriverAttr
+            $fullDriverAttr = $plusNode + ".floatA";
+        }
+        
+        // Para cada objeto en el array
+        for ($drivenObject in $drivenObjectArray)
+        {
+            // Obtener atributos animados
+            string $attrArray[] = `listAttr -k -u -s $drivenObject`;
+            
+            // Para cada atributo
+            for ($attr in $attrArray)
+            {
+                string $drivenAttr = $drivenObject + "." + $attr;
+                
+                // Verificar si está animado
+                float $times[] = `keyframe -query $drivenAttr`;
+                if (size($times) > 0)
+                {
+                    // Obtener la curva animCurveTL
+                    string $animCurveTLDriven = `GetAnimationCurveTL $drivenObject $attr`;
+                    
+                    // Crear el nombre para el nuevo animCurveTL
+                    string $animCurveTLDriver = ($animCurveTLDriven + "_Driver");
+                    
+                    // Crear el nuevo animCurveTL duplicando el original
+                    string $newAnimCurve[] = `duplicate -ic $animCurveTLDriven`;
+                    
+                    // Renombrar el nuevo animCurveTL
+                    rename $newAnimCurve[0] $animCurveTLDriver;
+                    
+                    // Obtener los límites del Timeline
+                    int $frameMin = `playbackOptions -query -minTime`;
+                    int $frameMax = `playbackOptions -query -maxTime`;
+                    
+                    // Obtener los keyframes del animCurveTLDriver
+                    float $keys[] = `keyframe -query -timeChange $animCurveTLDriver`;
+
+                    // Para cada keyframe
+                    for ($key in $keys)
+                    {
+                        // Si el tiempo está por debajo del frameMin o por encima del frameMax
+                        if ($key < $frameMin || $key > $frameMax)
+                        {
+                            // Eliminar el keyframe usando cutKey
+                            cutKey -time $key $animCurveTLDriver;
+                        }
+                    }
+
+                    // Conectar forzosamente el animCurveTLDriver
+                    connectAttr -force ($animCurveTLDriver + ".output") $drivenAttr;
+                    //Conectar forzosamente el driverAttr al animCurveTLDriver
+                    connectAttr -force $fullDriverAttr ($animCurveTLDriver + ".input");
+                    
+                    // Eliminar el animCurveTLDriven original
+                    delete $animCurveTLDriven;
+                    
+                }
+            }
+        }
+
+        select -cl;
+        select $driverObject;   
+    }
+
+    proc string[] CreatePlusMultiplyNodes()
+    {
+        // Obtener los valores del rango del Timeline actual
+        int $timelineBoundaries[] = `getCurrentTimelineBoundaries`;
+        int $frameMin = $timelineBoundaries[0];
+        int $frameMax = $timelineBoundaries[1];
+        
+        // Obtener los valores extremos del driver
+        currentTime $frameMin;
+        float $minValue = `playbackOptions -query -minTime`;
+        
+        currentTime $frameMax;
+        float $maxValue = `playbackOptions -query -maxTime`;
+        
+        // Calcular el rango
+        float $range = $maxValue - $minValue;
+        
+        // Crear los nodos
+        string $multiplyNode = `createNode -name "MultiplyDriven" "multiplyDivide"`;
+        string $plusNode = `createNode -name "PlusDriven" "floatMath"`;
+
+        
+        // Configurar el multiplyDivide
+        setAttr ($multiplyNode + ".operation") 1; // Multiplicación
+        setAttr ($multiplyNode + ".input2X") $range; // Rango entre valores
+        
+        // Configurar el plusMinusAverage
+        connectAttr ($multiplyNode + ".outputX") ($plusNode + ".floatA");
+        setAttr ($plusNode + ".floatB") $minValue;
+        
+        // Crear y devolver el array con los fullPathNames
+        string $result[2];
+        $result[0] = $multiplyNode;
+        $result[1] = $plusNode;
+        
+        return $result;
+    }
+
+    proc CreateCondNode(string $animCurveTLDrivenName, string $animCurveTLDriverName, string $driverParam, string $drivenParam, string $driverObject)
+    {
+        // Crear el nodo floatCondition
+        string $floatConditionNode = `createNode -name ($driverObject + "_Condition") "floatCondition"`;
+        
+        // Conectar el isDrivenKey al condition
+        connectAttr -f ($driverObject + ".isDrivenKey") ($floatConditionNode + ".condition");
+        
+        // Conectar el animCurveTL al floatA
+        connectAttr -f ($animCurveTLDrivenName + ".output") ($floatConditionNode + ".floatB");
+        
+        // Conectar el driverParam al floatB
+        connectAttr -f ($animCurveTLDriverName + ".output") ($floatConditionNode + ".floatA");
+
+        connectAttr -f $driverParam ($animCurveTLDriverName + ".input");
+        
+        // Desconectar el animCurveTL del drivenParam
+        //disconnectAttr ($animCurveTLName + ".output") $drivenParam;
+        
+        // Conectar el floatCondition al drivenParam
+        connectAttr -f ($floatConditionNode + ".outFloat") $drivenParam;
+        
+        //return $floatConditionNode;
+    }
+
+    //
+    //  CREAR LOS DRIVENKEYS - END
+    //  CREAR LOS DRIVENKEYS - END
+    //
+
+    //
+    //  PROCESOS QUE HACE FUNCIONAR LA LOGICA DEL SCRIPT DESDE LA SOMBRA END
+    //  PROCESOS QUE HACE FUNCIONAR LA LOGICA DEL SCRIPT DESDE LA SOMBRA END
+    //
+
+
+    //
+    //  TEST COMMANDS
+    //  TEST COMMANDS
+    //
+
+    // testButtonCommand - Función para probar los procesos durante el desarrollo de código de forma aislada
+// testButtonCommand - Función para probar los procesos durante el desarrollo de código de forma aislada
+    // testButtonCommand - Función para probar los procesos durante el desarrollo de código de forma aislada
+    proc testButtonCommand(string $textFieldDriverObject) 
+    {
+        // Obtener el objeto del textFieldDriverObject
+        string $driverObject = `textFieldGrp -query -text $textFieldDriverObject`;
+        if ($driverObject == "") 
+        {
+            warning "El campo Driver Object está vacío";
+            return;
+        }
+        
+        // Obtener el parámetro del textFieldDriverParameter
+        string $driverParameter = `textFieldGrp -query -text "TextFieldDriverParameter"`;
+        if ($driverParameter == "") 
+        {
+            warning "El campo Driver Parameter está vacío";
+            return;
+        }
+        
+        // Obtener el primer objeto de la lista de selección
+        string $selectionScrollList[] = `getScrollListObjects "TextScrollSelection"`;
+        if (size($selectionScrollList) == 0) 
+        {
+            warning "La lista de selección está vacía";
+            return;
+        }
+        
+        string $drivenObject = $selectionScrollList[0];
+        
+        // Crear el path completo del parámetro driver
+        string $fullAttr = $driverObject + "." + $driverParameter;
+        
+        // Obtener todos los atributos animados del objeto
+        string $attrs[] = `listAttr -k -u -s $drivenObject`;
+        
+        // Para cada atributo animado
+        for ($attr in $attrs) 
+        {
+            string $drivenAttr = $drivenObject + "." + $attr;
+            
+            // Verificar si el atributo está animado
+            float $times[] = `keyframe -query $drivenAttr`;
+            if (size($times) > 0) 
+            {
+                // Obtener el nodo animCurveTL
+                string $animCurveTL = `GetAnimationCurveTL $drivenObject $attr`;
+                
+                if ($animCurveTL == "") 
+                {
+                    warning("No se encontró un nodo animCurveTL para el atributo " + $drivenAttr);
+                    continue;
+                }
+                
+                float $timeKeySet[] = `keyframe -query $drivenAttr`;
+                float $valueKeySet[];
+                for($i = 0; $i < size($timeKeySet); $i++)
+                {
+                    float $value[] = `keyframe -at $attr -index $i -q -eval $drivenObject`;
+                    $valueKeySet[$i] = $value[0];
+                }
+
+                // Crear un nuevo nombre para el animCurveUL
+                string $newName = $animCurveTL + "_DrivenKey";
+                
+                // Crear un nuevo animCurveUL con el nombre deseado
+                string $animCurveUL = `createNode -name $newName "animCurveUL"`;
+                //string $animCurveULInput = `createNode -name ($newName + ".input") "animCurveUL"`;
+                
+                for($i = 0; $i < size($timeKeySet); $i++)
+                {
+                    setDrivenKeyframe -at $attr -value $valueKeySet[$i] -currentDriver $fullAttr -driverValue $timeKeySet[$i] $drivenAttr;
+                }            
+               
+                print("Conectado " + $fullAttr + " al nodo " + $animCurveUL + "\n");
+            }
+        }
+    }
+
+
+    proc SetWindow() 
+    {
+        scriptEditorInfo -clearHistory;
+        
+        // 1) Seleccionar pCube1 y ejecutar getSelectedObject
+        select -r "pCube1";
+        getSelectedObject("TextFieldDriverObject");
+        
+        // 2) Editar TextFieldDriverParameter
+        textFieldGrp -edit -text "testParameter" "TextFieldDriverParameter";
+        
+        // 3) Editar intMaxValue
+        intField -edit -value 180 "intMaxValue";
+        
+        // 4) Editar isZeroToOne
+        checkBox -edit -value 0 "isZeroToOneName";
+        
+        // 5) Habilitar los intFields
+        intField -edit -enable 1 "intMinValue";
+        intField -edit -enable 1 "intMaxValue";
+        
+        // 6) Seleccionar pCube3 hasta pCube6
+        select -r "pCube3" "pCube4" "pCube5" "pCube6";
+        
+        // 7) Ejecutar AddSelectionToScrollList
+        AddSelectionToScrollList("TextScrollSelection");
+
+        print ("SetWindow with scene elements\n");
+    }
+
+    proc isolateAnimationCurve(string $objectName) 
+    {
+        // Seleccionar el objeto
+        select -r $objectName;
+        
+        // Obtener todos los atributos animados del objeto
+        string $attrs[] = `listAttr -k -u -s $objectName`;
+        
+        // Para cada atributo, seleccionar sus keyframes si existen
+        for ($attr in $attrs) {
+            string $fullAttr = $objectName + "." + $attr;
+            
+            // Verificar si el atributo existe y tiene keyframes
+            if (`attributeExists $attr $objectName`) 
+            {
+                // Verificar si hay keyframes usando keyframe -query
+                if (size(`keyframe -query $fullAttr`) != 0) 
+                {
+                    // Seleccionar los keyframes del atributo
+                    selectKey -add -animation "keysOrObjects" $fullAttr;
+                }
+            }
+        }
+        
+        // Deseleccionar el objeto pero mantener los keyframes seleccionados
+        select -d $objectName;
+    }
+
+    proc string GetAnimationCurveTL(string $Object, string $Attribute) 
+    {
+        // Obtener el nodo de animación específico para este atributo
+        string $animCurveNode[] = `keyframe -query -name ($Object + "." + $Attribute)`;
+        
+        if (size($animCurveNode) > 0) 
+        {
+            // Verificar si es un animCurveTL
+            if (`nodeType $animCurveNode[0]` == "animCurveTL") 
+            {
+                return $animCurveNode[0];
+            }
+        }
+        
+        // Si no encontramos el animCurveTL, buscar recursivamente
+        string $attrs[] = `listAttr -k -u -s $Object`;
+        string $visitedNodes[];
+        
+        for ($attr in $attrs) 
+        {
+            string $fullAttr = $Object + "." + $attr;
+            
+            // Verificar si el atributo está conectado
+            if (`connectionInfo -isDestination $fullAttr`) 
+            {
+                // Obtener el nodo y el atributo de entrada
+                string $input[] = `listConnections -source 1 -destination 0 -plugs 0 $fullAttr`;
+                
+                if (size($input) > 0) 
+                {
+                    // Obtener el tipo de nodo
+                    string $nodeType = `nodeType $input[0]`;
+                    
+                    // Si no es animCurveTL y tiene conexiones, buscar recursivamente
+                    if ($nodeType != "animCurveTL") 
+                    {
+                        string $result = `GetAnimationCurveTL $input[0] $attr`;
+                        if ($result != "") 
+                        {
+                            return $result;
+                        }
+                    }
+                }
+            }
+        }
+        
+        return "";
+    }
+
+    // Función auxiliar para verificar si un elemento está en un array
+    proc int inArray(string $element, string $array[]) 
+    {
+        for ($item in $array) 
+        {
+            if ($item == $element) 
+            {
+                return 1;  // 1 representa true
+            }
+        }
+        return 0;  // 0 representa false
+    }
+
+    //
+    // PROCESOS DEPRECADOS Y ACTIVOS
+    //
+
+    // getKeyedParameters - Funcion para obtener un array de tipo string con todos los parametros animados de un objeto que tenga keyframes. -- DEPRECATED
+    proc string[] getKeyedParameters(string $objectName)
+    {
+        // Verificar si el objeto existe
+        if (!objExists($objectName)) 
+        {
+            print("Error: El objeto " + $objectName + " no existe\n");
+            return {};
+        }
+
+        // Crear el array para almacenar los parámetros con keyframes
+        string $objectAttrArray[];
+
+        // Obtener todos los atributos keyeables del objeto
+        string $attrs[] = `listAttr -k -u -s $objectName`;
+        print("\nAnalizando objeto: " + $objectName + "\n");
+
+        // Verificar cada atributo
+        for ($attr in $attrs) 
+        {
+            string $fullAttr = $objectName + "." + $attr;
+
+            // Limpiar la selección de claves
+            selectKey -clear;
+            
+            // Seleccionar las claves del atributo
+            int $numKeys = `selectKey -add -k $fullAttr`;
+            
+            // Si hay claves, anadir el atributo al array
+            if ($numKeys > 0) 
+            {
+                $objectAttrArray[size($objectAttrArray)] = $fullAttr;
+                print("Anadido atributo: " + $fullAttr + " con keyframes\n");
+            }
+        }
+
+        return $objectAttrArray;
+    }
+
+    proc AddParamButtonCommand(string $textFieldGroupName)
+    {
+        // Obtener el objeto del textFieldGroup
+        string $driverObject = `textFieldGrp -query -text $textFieldGroupName`;
+        
+        // Obtener el parámetro del textFieldDriverParameter
+        string $driverParameter = `textFieldGrp -query -text "TextFieldDriverParameter"`;
+        
+        // Obtener los valores de los intFields
+        int $minValue = `intField -query -value "intMinValue"`;
+        int $maxValue = `intField -query -value "intMaxValue"`;
+        
+        // Obtener el valor del checkbox isZeroToOne
+        int $isZeroToOne = `checkBox -query -value "isZeroToOneName"`;
+
+        int $isBackupValue = `checkBox -query -value "isBackupName"`;
+        
+        // Ejecutar setDriverObjectParameter
+        string $driverParameterArray[] = `setDriverObjectParameter $driverObject $driverParameter $minValue $maxValue $isZeroToOne $isBackupValue`;
+        string $driverParameterPath = $driverParameterArray[0];
+        
+        // Imprimir el resultado
+        print("Creado parámetro driver: " + $driverParameterPath + "\n");
+    }
+
+}
+
+    //
+    // PROCESOS DEPRECADOS
+    //
+
+    /*
+    proc selectObjectKeys(string $textScrollFieldName) {
+        // Obtener el primer objeto de la lista
+        string $items[] = `textScrollList -query -allItems $textScrollFieldName`;
+        if (size($items) == 0) {
+            print("No hay objetos en la lista\n");
+            return;
+        }
+        
+        string $object = $items[0];
+        
+        // Seleccionar todas las curvas de animación del objeto
+        selectKey -clear;
+        selectKey -add -k $object;
+        
+        // Obtener las curvas seleccionadas
+        string $curves[] = `keyframe -query -name`;
+        if (size($curves) == 0) {
+            print("No se encontraron curvas de animación para " + $object + "\n");
+            return;
+        }
+        
+        print("Seleccionadas " + size($curves) + " curvas de animación para " + $object + "\n");
+        for ($curve in $curves) {
+            print("Curva seleccionada: " + $curve + "\n");
+        }
+    }
+
+    // GetAnimCurves - Funcion auxiliar para obtener las curvas de animacion de un objeto. Se parte de un objeto que le especificamos en el parametro $objectName y nos devuelve un Array de tipo String con los nombres de las curvas de animación que anima dicho objeto en escena y en la capa de animacion actual.
+    proc string[] GetAnimCurves(string $objectName) 
+    {
+        string $animationCurvesArray[];
+        
+        // Verificar si el objeto existe
+        if (!objExists($objectName)) {
+            print("Error el objeto no existe\n");
+            return $animationCurvesArray;
+        }
+        
+        // Obtener la capa de animacion actual
+        string $currentAnimLayer = `getCurrentAnimationLayer`;
+        if (size($currentAnimLayer) == 0) {
+            print("No hay ninguna capa de animacion activa\n");
+            return $animationCurvesArray;
+        }
+        
+        print("\nAnalizando capa: " + $currentAnimLayer + "\n");
+        
+        // Obtener todos los atributos keyeables del objeto
+        string $attrs[] = `listAttr -k -u -s $objectName`;
+        string $attrsString = "";
+        for ($attr in $attrs) 
+        {
+            $attrsString += $attr + ", ";
+        }
+        print("Atributos encontrados: " + $attrsString + "\n");
+        print("Se han encontrado los siguientes parametros animados: \n");
+        
+        // Verificar cada atributo
+        for ($attr in $attrs) 
+        {
+            string $fullAttr = $objectName + "." + $attr;
+            
+            // Obtener todas las curvas conectadas a este atributo
+            string $curves[] = `listConnections -d 0 -s 1 -type "animCurve" $fullAttr`;
+            print ($curves);
+            
+            // Filtrar las curvas que pertenecen a la capa actual
+            for ($curve in $curves) 
+            {
+                // Obtener la capa de la curva
+                string $curveLayer[] = `listConnections -d 1 -s 0 -type "animLayer" $curve`;
+                print ("El Animation Layer para el parametro es \n");
+                print ($curveLayer);
+                
+                // Verificar si la curva pertenece a la capa actual
+                if (size($curveLayer) > 0 && $curveLayer[0] == $currentAnimLayer) {
+                    $animationCurvesArray[size($animationCurvesArray)] = $curve;
+                    print("Curva encontrada: " + $curve + " (" + $fullAttr + "\n");
+                }
+            }
+        }
+        
+        if (size($animationCurvesArray) == 0) {
+            print("No se encontraron curvas en la capa actual para " + $objectName + "\n");
+        } else {
+            print("Total de curvas encontradas: " + size($animationCurvesArray) + "\n");
+        }
+        
+        return $animationCurvesArray;
+    }
+    */
+
+
+
+
+/*Proceso 1: Obtener el rango del Timeline actual y los objetos del scrollList
+
+Obtener el rango del Timeline actual (inicio y fin)
+Obtener la lista de objetos del scrollList
+Proceso 2: Crear un backup de las curvas de animación
+
+Crear un animation Layer de tipo Override global
+Copiar las curvas de animación de los objetos del scrollList en el animation Layer de tipo Override
+Proceso 3: Mover las curvas de animación al inicio del rango del Timeline
+
+Seleccionar la curva de animación de cada objeto del scrollList
+Mover la curva de animación al inicio del rango del Timeline utilizando el comando keyframe
+Proceso 4: Escalar las curvas de animación
+
+Seleccionar la curva de animación de cada objeto del scrollList
+Escalar la curva de animación utilizando el comando scaleKey
+Proceso 5: Crear un driven key
+
+Crear un driver parameter en el driver object
+Crear un driven key que anime los objetos del scrollList en los parámetros que contenían los keyframes que se han tratado hasta el punto 4
+Proceso 6: Copiar y guardar las curvas de animación originales
+
+Seleccionar la curva de animación original de cada objeto del scrollList
+Copiar y guardar la curva de animación original utilizando el comando animCurve
+Proceso 7: Pegar las curvas de animación originales en el driven key
+
+Seleccionar el parámetro animado del driven key
+Pegar la curva de animación original en el driven key utilizando el comando pasteKey
+Proceso 8: Verificar y ajustar
+
+Verificar que todo se haya ejecutado correctamente
+Ajustar cualquier cosa que sea necesario*/
+/*
+proc setRangeDrivenKeys(string $fullAttr, string $textScrollDriver, int $frameMin, int $frameMax, int $isZeroToOneValue2, string $plusNode)
+    {
+        // Obtener la lista de objetos desde el textScrollDriver
+        string $selectionScrollList[] = `getScrollListObjects $textScrollDriver`;
+        string $multiplyNode;
+        if (size($selectionScrollList) == 0) 
+        {
+            warning "La lista de selección está vacía";
+            return;
+        }
+        
+        //Si isZeroToOneValue2 desconectamos el nodo plus del multiply para que podamos variar su valor cuando pongamos los SetDrivenKeys
+        if($isZeroToOneValue2 == 1)
+        {
+            //Antes de desconectar el plusnode, guardamos el nombre del nodo multiply que esta conectado
+            string $PlusNodeConnections[] = `listConnections -destination 0 -source 1 $plusNode`;
+            $multiplyNode = $PlusNodeConnections[0];
+
+            //Tomamos el nombre del plusnode a través del fullpath del fullAttr
+            disconnectAttr ($multiplyNode + ".outputX") ($plusNode + ".floatA");
+
+            $fullAttr = $plusNode + ".floatA";
+            
+        }
+
+        // Para cada objeto en la lista
+        for ($drivenObject in $selectionScrollList)
+        {
+            // Obtener todos los atributos animados del objeto
+            string $attrs[] = `listAttr -k -u -s $drivenObject`;
+            
+            // Para cada atributo animado
+        for ($attr in $attrs) 
+        {
+            string $drivenAttr = $drivenObject + "." + $attr;
+            
+                // Verificar si el atributo está animado
+                float $times[] = `keyframe -query $drivenAttr`;
+                if (size($times) > 0) 
+                {
+                    // Obtener el nodo animCurveTL
+                    string $animCurveTL = `GetAnimationCurveTL $drivenObject $attr`;
+                    
+                    if ($animCurveTL == "") 
+                    {
+                        warning("No se encontró un nodo animCurveTL para el atributo " + $drivenAttr);
+                        continue;
+                    }
+                    
+                    // Crear un nuevo array para los tiempos válidos
+                    float $validTimes[];
+                    float $timeKeySet[] = `keyframe -query $drivenAttr`;
+                    
+                    // Filtrar los tiempos válidos
+                    for($i = 0; $i < size($timeKeySet); $i++)
+                    {
+                        if($timeKeySet[$i] >= $frameMin && $timeKeySet[$i] <= $frameMax)
+                        {
+                            $validTimes[size($validTimes)] = $timeKeySet[$i];
+                        }
+                    }
+                    
+                    // Si no hay tiempos válidos, continuar con el siguiente atributo
+                    if (size($validTimes) == 0) 
+                    {
+                        continue;
+                    }
+                    
+                    float $valueKeySet[];
+                    // Obtener los valores de los keyframes válidos
+                    for($i = 0; $i < size($validTimes); $i++)
+                    {
+                        float $value[] = `keyframe -at $attr -time $validTimes[$i] -q -eval $drivenObject`;
+                        $valueKeySet[$i] = $value[0];
+                    }
+                    
+                    // Crear un nuevo nombre para el animCurveUL
+                    string $newName = $animCurveTL + "_DrivenKey";
+                    
+                    // Crear un nuevo animCurveUL con el nombre deseado
+                    string $animCurveUL = `createNode -name $newName "animCurveUL"`;
+                    
+                    // Crear los driven keys para cada keyframe válido
+                    for($i = 0; $i < size($validTimes); $i++)
+                    {
+                        setDrivenKeyframe -at $attr -value $valueKeySet[$i] -currentDriver $fullAttr -driverValue $validTimes[$i] $drivenAttr;
+                    }         
+                    
+                    print("Conectado " + $fullAttr + " al nodo " + $animCurveUL + "\n");
+                }
+            }
+        }
+
+        if($isZeroToOneValue2 == 1 )
+        {
+            //Conectamos el plusnode al multiplynode
+            connectAttr ($multiplyNode + ".outputX") ($plusNode + ".floatA");
+        }
+    }*/

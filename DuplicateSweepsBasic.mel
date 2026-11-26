@@ -1,0 +1,27 @@
+//Cablear SCRIPT
+
+string $sel[] = `ls -sl`;
+
+string $originalNode = $sel[0];
+string $curve = $sel[1];
+
+select $sel[0];
+duplicate;
+
+string $SweepArray[] = `ls -sl`;
+string $sweep = $SweepArray[0];
+
+createNode "mesh";
+string $MeshArray[] = `ls -sl`;
+string $mesh = $MeshArray[0];
+select -r $mesh;
+sets -e -forceElement initialShadingGroup;
+
+connectAttr -force ($curve + ".worldSpace[0]") ($sweep + ".inCurveArray[0]");
+connectAttr -f ($sweep + ".outMeshArray[0]") ($mesh + ".inMesh");
+
+select -cl;
+select $originalNode;
+
+
+

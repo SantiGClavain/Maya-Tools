@@ -1,0 +1,131 @@
+{
+  	string $windowName = "Santi_Multiple_Curve_Path_Animator";
+	if (`window -exists $windowName`)        //init Singleton
+	{
+	  deleteUI $windowName;  
+	}                                         //end Singleton
+	window -t "Santi_Multiple_Curve_Path_Animator" -wh 300 200 $windowName;
+	
+    columnLayout -cal "center" -mar 25 -rs 20;   
+	    text -l "CURVE PATH SELECTOR" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 3;
+	        		button -label "Add Curve Path" -w 80 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiCurvePathField"); 
+	        		button -label "Clear" -w 80 -h 20 -c ("ClearTextField SantiCurvePathField");                  
+            textField -editable false "SantiCurvePathField";
+	    setParent..; 
+	    
+  	rowLayout -nc 2 -cw2 125 125;
+            checkBox -label "Cycled Motion Path" -v on "isCycled";
+            button -label "Multiple Cycled Path Animator" -w 150 -h 20 -bgc 0 0.5 0 -c ("MultipleMotionPathCheker SantiCurvePathField isCycled"); // create a button
+    	setParent..;    
+        
+
+	showWindow $windowName;
+	window -e -wh 340 200 $windowName;
+	
+	global proc AddItemList(string $textFieldName)
+    {
+        string $selList[] = `ls -sl`;
+        if(size($selList)>1){
+            print("\n There are more than one object selected in the selection list, please select only one nurbsCurve object as motion path");            
+        }
+        else if (size($selList)==0){
+            print("\n There are any object selected in the selection list, please select only one nurbsCurve object as motion path ");            
+        }
+        else if (size($selList)==1){         
+                string $selListShape[] = `listRelatives -children -shapes -type "nurbsCurve" $selList`;
+                if(size($selListShape) == 0){
+                    print("\n Selected object is not a valid curve");
+                }
+                else if(size($selListShape) > 1){
+                    print("\n Selected object has more than one nurbsCurve shape");
+                }
+                else if(size($selListShape) == 1){
+                        print $selList[0];
+                        textField -e -text $selList[0] $textFieldName;
+                    }           
+        }    
+    }
+    
+    global proc ClearTextField (string $textFieldName)
+    {
+            textField -e -text "" $textFieldName;         
+    }
+
+
+    global proc MultipleMotionPathCheker (string $curveFieldName, string $isCycledCheck)
+    {
+        int $isCycledValue = `checkBox -q -v $isCycledCheck`;
+        string $motionPathName = `textField -q -text $curveFieldName`;
+        if($motionPathName == "")
+        {
+            print "\n Motion Path is not asigned in the curve path selector text field, using first selected object in the selection list as motion path \n";            
+            
+            string $selList[] = `ls -sl`;
+            if(size($selList) == 0)
+            {
+                print "\n No objects to apply Multiple Motion Path Animate";
+            }
+            else if(size($selList) > 0)
+            {
+                  MultipleMotionPathRunner $isCycledValue "";
+            }   
+        }
+        else if($motionPathName != "")
+        {
+            string $selList[] = `ls -sl`;
+            if(size($selList) == 0)
+            {
+                print "\n No objects to apply Multiple Motion Path Animate";
+            }
+            else if(size($selList) > 0)
+            {
+                  MultipleMotionPathRunner $isCycledValue $motionPathName;
+            }   
+        }
+    }
+    
+    global proc MultipleMotionPathRunner ( int $isCycledInt, string $motionPath)
+    {
+    
+     string $selList[] = `ls -sl`;
+     
+     if($motionPath == "")
+     {
+         //Tomamos el primer elemento como motion Path
+         $motionPath = $selList[0];
+         //Filtramos el motion Path del selection list             
+         select -d $selList[0];             
+         $selList = `ls -sl`;
+         
+     }
+
+         
+        int $lengthList = `size($selList)`;
+     
+        int $i = 0;
+        float $endRange = `playbackOptions -q -max`;
+        float $initRange = `playbackOptions -q -min`;
+        float $totalRange = $endRange-$initRange;
+        float $offset = ($totalRange/($lengthList));
+        
+        for($i = 0; $i < $lengthList; $i++)
+        {
+            select $motionPath;
+            select -add $selList[$i];
+            int $factor = $i;
+            string $pathAni = `pathAnimation -fractionMode true -follow true -followAxis x -upAxis y -worldUpType "vector" -worldUpVector 0 1 0 -inverseUp false -inverseFront false -bank false -startTimeU ($initRange +($i*$offset)) -endTimeU ($endRange+($i*$offset))`;
+            //print $pathAni;
+            if($isCycledInt == 1)
+            {
+                selectKey -add -k -t ($initRange + ($factor*$offset)) -t ($endRange+($factor*$offset)) ($pathAni+("_uValue")) ;
+                keyTangent -itt linear -ott linear;
+                setInfinity -pri cycle;
+                setInfinity -poi cycle;    
+                select -cl;
+            }                    
+        }
+
+     
+     }
+}

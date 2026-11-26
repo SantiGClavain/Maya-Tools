@@ -1,0 +1,41 @@
+proc string getShader (string $objName) 
+{
+string $myShapeNode[] = `listRelatives -children -shapes $objName`;
+string $mySGs[] = `listConnections -type shadingEngine $myShapeNode[0]`;
+string $surfaceShader[] = `listConnections ($mySGs[0] + ".surfaceShader")`;
+return $surfaceShader[0];
+}
+
+string $selection[] = `ls -sl`;
+
+string $source = $selection[0];
+string $target = $selection[1];
+
+select -ne $source;
+
+//string $sourceUV[] = `polyUVSet -q -auv`;
+//print $sourceUV;
+//UVSet0
+
+select -ne $target;
+
+//string $targetUV[] = `polyUVSet -q -auv`;
+//print $targetUV;
+//map1
+
+select -ne $source;
+select -add $target;
+
+transferAttributes -transferPositions 0 -transferNormals 0 -transferUVs 1 -sourceUvSet "UVSet0" -targetUvSet "map1" -transferColors 0 -sampleSpace 0 -sourceUvSpace "UVSet0" -targetUvSpace "map1" -searchMethod 3-flipUVs 0 -colorBorders 1 ;
+
+
+select -ne $target;
+DeleteHistory;
+
+string $shader = getShader($source);
+
+hyperShade -assign $shader;
+
+//Volvemos a seleccionar por orden los objetos del principio para ver que furula bien
+select -ne $source;
+select -add $target;

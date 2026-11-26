@@ -1,0 +1,11 @@
+// Agregar mensaje de "Hola mundo" al log de la consola de Maya
+global proc HolaMundo()
+{
+    print("Hola mundo");
+}
+
+// Selecciona todos los objetos de la escena actual
+global proc SelAll()
+{
+    select -all;
+}

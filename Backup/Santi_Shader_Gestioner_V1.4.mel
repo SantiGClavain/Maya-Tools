@@ -1,0 +1,412 @@
+//Santi Shader Gestioner V1.3
+//Added filter selection by material = from selection list deselect all objects that not have been assigned the material
+//Added Automatic Refresh material from selection to Selection Scroll List
+//Added Sort materials by name in ScrollLists
+///V1.3
+//Added Maintain selection after click on "Add" button
+
+{
+    {
+        string $windowName = "Santi_Shader_Gestioner";   
+        if (`window -exists $windowName`)        //INIT WINDOW SINGLETON
+        {
+            deleteUI $windowName;  
+        }                                         //END WINDOW SINGLETON
+        window -t "Santi_Shader_Gestioner" $windowName;
+        
+        float $sourceColor[] = {0.1, 0.5, 0.1};
+        float $targetColor[] = {0.75, 0, 0}; 
+        float $assignSourceToTarget[] = {0.123, 0.345, 0.9};                       
+        int $wWidth = 350 ;
+        int $wHeight = 540 ;
+        
+        float $scrollListWidth = 290;
+        float $scrollListHeight = 100;
+        
+
+        string $textGrpSceneForm = `formLayout -nd 100 "Scene_Window_Form_Layout"`;
+        
+        string $textFieldSceneGrpColumn = `columnLayout "Text_Field_Scene_Grp_Column"`;
+            text -fn "boldLabelFont"  "SCENE WINDOW LIST";
+            string $textGrpScene = `textScrollList -h $scrollListHeight -w $scrollListWidth "textGrpScene"`;
+        setParent..;
+        
+        string $textGrpSceneFormRowButtons = `rowLayout -nc 4`;
+            string $refreshSceneTextGrpSceneButton = `button -l "Refresh" "RefreshSceneTextGrpSceneButton"`; 
+            string $addSceneToSelButton =  `button -l "Add to Selection Window" "AddSceneToSelButton"`; 
+            string $setSourceTextGrpSceneButton = `button -l "Set Source" -bgc $sourceColor[0] $sourceColor[1] $sourceColor[2] "SetSourceTextGrpSceneButton"`; 
+            string $setTargetTextGrpSceneButton = `button -l "Set Target" -bgc $targetColor[0] $targetColor[1] $targetColor[2] "SetTargetTextGrpSceneButton"`;
+        setParent..;
+        
+        string $textGrpSceneFormRowButtons2 = `rowLayout -nc 4`;
+            string $assignSceneTextGrpButton = `button -l "Assign" "AssignScenetextGrpButton"`; 
+            string $clearEmptyNodesScenetextGrpButton = `button -l "Clear Empty Shaders" "ClearEmptyNodesButton"`; 
+            string $selectMembersSceneTextGrpButton = `button -l "Select" "SelectMembersSceneTextGrpButton"`;
+            string $filterSelectionSceneTextGrpButton = `button -l "Filter from Sel"`;
+         setParent..;
+         
+        string $textGrpSelForm = `formLayout -nd 100 "Selection_Window_Form_Layout"`;
+        
+        string $textFieldSelGrpColumn = `columnLayout "Text_Field_Selection_Grp_Column"`;
+            text -fn "boldLabelFont"  "SELECTION WINDOW LIST";
+            string $textGrpSel = `textScrollList -h $scrollListHeight -w $scrollListWidth "textGrpSelection"`;
+        setParent..;
+        
+        string $textGrpSelFormRowButtons = `rowLayout -nc 7 "Selection_Window_Row_Buttons"`;
+            string $addItemTextGrpSelButton = `button -l "Add"`; 
+            string $deleteItemTextGrpSelButton = `button -l "Delete"`; 
+            string $clearTextGrpSelButton = `button -l "Clear"`; 
+            string $setSourceTextGrpSelButton  = `button -l "Set Source" -bgc $sourceColor[0] $sourceColor[1] $sourceColor[2]`; 
+            string $setTargetTextGrpSelButton = `button -l "Set Target" -bgc $targetColor[0] $targetColor[1] $targetColor[2]`;
+            string $assignSelTextGrpButton = `button -l "Assign" "AssignSeltextGrpButton"`; 	
+            string $selectMembersSelTextGrpButton = `button -l "Select" "SelectMembersSelTextGrpButton"`;
+
+        setParent..;
+        
+        string $textGrpSelFormRowButtons2 = `rowLayout -nc 1 "Selection_Window_Row_Buttons_2"`;
+            string $filterSelectionSelTextGrpButton = `button -l "Filter from Sel"`;
+        setParent..;
+        
+        string $sourceRowButtons = `rowLayout -nc 5 "Source_Row_Buttons"`;
+            text -bgc $sourceColor[0] $sourceColor[1] $sourceColor[2] -fn "boldLabelFont" "  SOURCE  ";
+            string $sourceTextField = `textField -bgc 0.2 0.2 0.2 -ed false "SourceTextField"`;
+            string $sourceClearButton = `button -l "Clear" "SourceClearButton"`;
+            string $sourceSelectMembersButton = `button -l "Select" "SourceSelectMembersButton"`;
+            string $sourceAssignButton = `button -l "Assign" "SourceAssignButton"`;            
+        setParent..;
+        
+        string $targetRowButtons = `rowLayout -nc 5 "Target_Row_Buttons"`;
+            text -bgc $targetColor[0] $targetColor[1] $targetColor[2] -fn "boldLabelFont" "  TARGET  ";
+            string $targetTextField = `textField -bgc 0.2 0.2 0.2 -ed false "TargetTextField"`;
+            string $targetClearButton = `button -l "Clear" "TargetClearButton"`;
+            string $targetSelectMembersButton = `button -l "Select" "TargetSelectMembersButton"`;
+            string $targetAssignButton = `button -l "Assign" "TargetAssignButton"`;            
+        setParent..;
+        
+        string $sourceTargetRowButtons = `rowLayout -cw1 450 -nc 1 "Source_Target_Buttons"`;
+            string $assignSourceToTargetButton = `button -w 225 -bgc $assignSourceToTarget[0] $assignSourceToTarget[1] $assignSourceToTarget[2] -l "Assign Source to Target" "AssignSourceToTargetButton"`;
+//            string $clearEmptyNodesButton = `button -l "Clear Empty Shaders" "ClearEmptyNodesButton"`;            
+        setParent..;
+                
+        formLayout -edit
+            -af $textFieldSceneGrpColumn "top" 10
+            -af $textFieldSceneGrpColumn "left" 20
+            -ac  $textGrpSceneFormRowButtons "top" 5 $textFieldSceneGrpColumn
+            -af  $textGrpSceneFormRowButtons "left" 20
+            -af  $textGrpSceneFormRowButtons2 "left" 20
+            -ac $textGrpSceneFormRowButtons2 "top" 10 $textGrpSceneFormRowButtons        
+            -ac $textGrpSelForm "top" 20 $textGrpSceneFormRowButtons2 
+                        $textGrpSceneForm;
+                        
+        formLayout -edit
+            -af $textFieldSelGrpColumn "top" 10
+            -af $textFieldSelGrpColumn "left" 20
+            -ac $textGrpSelFormRowButtons "top" 5 $textFieldSelGrpColumn
+            -af $textGrpSelFormRowButtons "left" 20
+            -ac $sourceRowButtons "top" 30 $textGrpSelFormRowButtons2  
+            -af $sourceRowButtons "left" 40
+            -ac $targetRowButtons "top" 10 $sourceRowButtons 
+            -af $targetRowButtons "left" 40
+            -af $sourceTargetRowButtons "left" 50
+            -af $textGrpSelFormRowButtons2 "left" 20
+            -ac $textGrpSelFormRowButtons2 "top" 10 $textGrpSelFormRowButtons
+            -ac $sourceTargetRowButtons "top" 10 $targetRowButtons
+                $textGrpSelForm;
+                                          
+        RefreshSceneMateriaList $textGrpScene;
+        
+    //SELECTION WINDOW LIST COMMAND BUTTONS//
+        
+        //SceneWindow Row
+        button -e -c ("RefreshSceneMateriaList " + $textGrpScene ) $refreshSceneTextGrpSceneButton;
+        button -e -c ("AddToSelectionWindow " + $textGrpScene + " " + $textGrpSel ) $addSceneToSelButton; 
+        button -e -c ("SetToTextField " + $textGrpScene + " " + $sourceTextField) $setSourceTextGrpSceneButton; 
+        button -e -c ("SetToTextField " + $textGrpScene + " " + $targetTextField) $setTargetTextGrpSceneButton;
+        button -e -c ("AssignTextScrollListShaderToSelection " + $textGrpScene) $assignSceneTextGrpButton;
+        button -e -c ("ClearEmptyNodes " + $textGrpScene) $clearEmptyNodesScenetextGrpButton;
+        button -e -c ("SelectMembersFromShaderGroupScrollList " + $textGrpScene) $selectMembersSceneTextGrpButton;
+        button -e - c ("FilterSelectionWithShader " + $textGrpScene) $filterSelectionSceneTextGrpButton;
+               
+        //SelectionWindow Row
+        button -e -c ("FindShadersObjectLoop " + $textGrpSel) $addItemTextGrpSelButton;
+        button -e -c ("RemoveItemScrollList " + $textGrpSel) $deleteItemTextGrpSelButton;
+        button -e -c ("ClearScrollList " + $textGrpSel) $clearTextGrpSelButton;
+        button -e -c ("SetToTextField " + $textGrpSel + " " + $sourceTextField) $setSourceTextGrpSelButton;
+        button -e -c ("SetToTextField " + $textGrpSel + " " + $targetTextField) $setTargetTextGrpSelButton;
+        button -e -c ("AssignTextScrollListShaderToSelection " + $textGrpSel) $assignSelTextGrpButton;
+        button -e -c ("SelectMembersFromShaderGroupScrollList " + $textGrpSel) $selectMembersSelTextGrpButton;
+        button -e - c ("FilterSelectionWithShader " + $textGrpSel) $filterSelectionSelTextGrpButton;
+        
+        //TextFields Rows
+        textField -e -rfc ("SelectTextFieldItem " + $sourceTextField) $sourceTextField;
+        textField -e -rfc ("SelectTextFieldItem " + $targetTextField) $targetTextField;
+        button -e -c ("ClearTextField " + $sourceTextField) $sourceClearButton;
+        button -e -c ("ClearTextField " + $targetTextField) $targetClearButton;
+        button -e -c ("SelectMembersFromShaderTextField " + $targetTextField) $targetSelectMembersButton;
+        button -e -c ("SelectMembersFromShaderTextField " + $sourceTextField) $sourceSelectMembersButton;        
+        button -e -c ("AssignTextFieldShaderToSelection " + $sourceTextField) $sourceAssignButton;
+        button -e -c ("AssignTextFieldShaderToSelection " + $targetTextField) $targetAssignButton;
+//        button -e -c ("AssignSourceToTarget " + $sourceTextField + " " + $targetTextField) $assignSourceToTargetButton;
+        button -e -c ("sortTextScrollList " + $textGrpSel) $assignSourceToTargetButton; 
+        
+        
+       // button -e -c ("ClearEmptyNodes " + $textGrpScene) $clearEmptyNodesButton;
+        
+                
+        showWindow $windowName;
+        window -e -wh $wWidth $wHeight $windowName;
+        FindShadersObjectLoop $textGrpSel;	 
+    }
+    
+    proc FindShadersObjectLoop (string $textGrpSel){
+        string $sel[] = `ls -sl`;
+        for ($object in $sel){
+            FindShaders ($textGrpSel, $object);
+        }
+        sortTextScrollList $textGrpSel;
+        
+        for ($object in $sel){
+            select -add $object;
+        }
+    }
+    
+    proc FindShaders (string $textGrpSel, string $objectWithShader){        
+        string $shaderList[] = `hyperShade -smn $objectWithShader`;
+        string $objectShaderList[];
+        int $i;
+        string $setShaders = `sets`; 
+        string $setShaderListItems[] = `sets -q $setShaders`;        
+        for ($i = 0; $i < size($setShaderListItems); $i++){        
+           AddToTextScrollField $setShaderListItems[$i] $textGrpSel;              
+        }
+        delete $setShaders;           
+    }
+    
+    proc string GetSelectedScrollFieldItem (string $scrollListToGetObject){
+        
+        string $object;
+        int $itemIndex[] = `textScrollList -q -sii $scrollListToGetObject`;
+        string $scrollListItems[] = `textScrollList -q -ai $scrollListToGetObject`;
+        int $index = $itemIndex[0] - 1;
+        $object =  $scrollListItems[$index];
+        return $object;
+        
+    }
+        
+    proc AddToTextScrollField (string $objectToAddToTxtField, string $textFieldToAdd){
+        string $scrollListItems[] = `textScrollList -q -ai $textFieldToAdd`;
+        int $isItem = 0;
+        for($item in $scrollListItems){
+            if ($item == $objectToAddToTxtField){
+                $isItem = 1;
+            }
+        }
+        if($isItem == 0){
+            textScrollList -e -a $objectToAddToTxtField $textFieldToAdd;            
+        }
+        else{
+            print ("\n " + $objectToAddToTxtField + " is already in the list" );
+        }
+
+    }
+    
+    proc AddToSelectionWindow( string $sceneWindowName, string $selectionWindowName){
+        string $object = `GetSelectedScrollFieldItem $sceneWindowName`;
+        AddToTextScrollField $object $selectionWindowName;
+        sortTextScrollList $selectionWindowName;
+        
+    }
+    
+    proc ClearScrollList (string $scrollListName){
+        textScrollList -e -ra $scrollListName;
+    }
+    
+    proc ClearTextField (string $textFieldName){
+        textField -e -tx "" $textFieldName;
+    }
+    
+    proc RemoveItemScrollList (string $scrollListName){
+        int $itemIndex[] = `textScrollList -q -sii $scrollListName`;        
+        textScrollList -e -rii $itemIndex[0] $scrollListName;
+    }
+    
+    proc SetToTextField(string $scrollListSelectedObject, string $texFieldToEdit ){
+        int $itemIndex[] = `textScrollList -q -sii $scrollListSelectedObject`;
+        string $scrollListItems[] = `textScrollList -q -ai $scrollListSelectedObject`;
+        int $index = $itemIndex[0] - 1;
+        string $shaderToAdd =  $scrollListItems[$index];
+        textField -e -tx "" $texFieldToEdit;
+        textField -e -tx $shaderToAdd $texFieldToEdit;
+    }
+    
+    proc SelectTextFieldItem (string $texFieldClicked){
+        string $objectToSel = `textField -q -tx $texFieldClicked`;
+        select -r $objectToSel;
+    }
+    
+    proc AssignTextFieldShaderToSelection (string $textFieldShaderToAssign){
+        string $sel[] = `ls -sl`;
+        string $textFieldShaderName = `textField -q -tx $textFieldShaderToAssign`;
+        string $setSG[] = `listConnections -source true -type shadingEngine $textFieldShaderName`;
+        
+        for($item in $sel){
+            select -cl;
+            select $item;
+            sets -e -forceElement $setSG[0];
+        }
+    }
+    
+    proc AssignTextScrollListShaderToSelection (string $textScrollFieldShaderToAssign){
+        string $sel[] = `ls -sl`;
+        string $textScrollListShaderName = `GetSelectedScrollFieldItem $textScrollFieldShaderToAssign`;       
+        string $setSG[] = `listConnections -source true -type shadingEngine $textScrollListShaderName`;
+        
+        for($item in $sel){
+            select -cl;
+            select $item;
+            sets -e -forceElement $setSG[0];
+        }
+    }    
+    
+    proc RefreshSceneMateriaList (string $sceneScrollListName){
+        
+        textScrollList -e -ra $sceneScrollListName;
+        string $sceneSGList[] =  `ls -type shadingEngine`;
+        string $materialList[]; 
+        int $i;
+        for($i = 0; $i < size($sceneSGList); $i++){
+            string $material[] = `listConnections ($sceneSGList[$i] + ".surfaceShader")`;        
+            $materialList[$i] = $material[0];        
+        }
+        
+        string $purgedMateriaList[] = `stringArrayRemoveDuplicates $materialList`;
+        
+        string $sortedPurgedMaterialist[] = sort($purgedMateriaList);
+        
+        for ($i = 0; $i < size($sortedPurgedMaterialist); $i++ ){
+            textScrollList -e  -a $sortedPurgedMaterialist[$i] $sceneScrollListName ;
+        }
+        
+    }
+    
+    proc ClearEmptyNodes (string $sceneNewScrollListName){
+        MLdeleteUnused;
+        RefreshSceneMateriaList $sceneNewScrollListName;
+    }
+    
+    proc AssignSourceToTarget (string $sourceTF, string $targetTF){
+
+        string $sourceTextFieldShaderName = `textField -q -tx $sourceTF`;
+        string $sourceSetSGConnections[] = `listConnections -source true -type shadingEngine $sourceTextFieldShaderName`;
+        string $sourceSetSG = $sourceSetSGConnections[0];
+        //string $sourceSetSGMembers[] = `sets -q $sourceSetSGConnections`;
+        
+        select -r $sourceSetSG;
+        
+        AssignTextFieldShaderToSelection $targetTF;                              
+        
+    }
+    
+    proc SelectMembersFromShaderGroupScrollList (string $scrollListName){
+        
+       string $shaderName = `GetSelectedScrollFieldItem $scrollListName`;
+       string $setSG[] = `listConnections -source true -type shadingEngine $shaderName`;
+       
+       select -cl;
+       
+       for ($member in $setSG){
+           select -add $member;
+       }       
+    }
+    
+    proc SelectMembersFromShaderTextField (string $textFieldName){
+    
+        SelectTextFieldItem $textFieldName;
+        string $sel[] = `ls -sl`;
+        string $shaderName = $sel[0];
+        string $setSG[] = `listConnections -source true -type shadingEngine $shaderName`;
+       
+        select -cl;
+       
+        for ($member in $setSG){
+            select -add $member;
+       }       
+    }
+    
+    proc FilterSelectionWithShader (string $scrollListName){
+        //Este proc lo que hace es tomar el shader que hay seleccionado en el textScrollList y usarlo como filtro para deseleccionar los objetos previamente seleccionados
+        string $filteredSelection[];
+        string $shaderMemberTranform[];
+        string $listSelection[] = `ls -sl`;
+        int $i = 0;
+        int $a = 0;
+        int $b = 0;
+        select -cl;        
+        
+        SelectMembersFromShaderGroupScrollList $scrollListName;
+        
+        string $shaderMembers[] = `ls -sl`;
+        print "\n shaderMembers = \n";
+        print $shaderMembers;
+        
+        print "\n Running filterTransform"; 
+        string $shaderMembersTransform[] = `filterTransform $shaderMembers`; 
+        print "\n shaderMembersTransform = "; 
+        print $shaderMembersTransform;              
+        
+        for($i = 0; $i < size($listSelection); $i++)
+        {
+            print ("\n $listSelection[$i] = " + $listSelection[$i]);
+            for($a = 0; $a < size($shaderMembersTransform); $a++)
+            {
+                print ("\n $shaderMembersTransform[$a] = " + $shaderMembersTransform[$a]);
+                if($listSelection[$i] == $shaderMembersTransform[$a])
+                {
+                   $filteredSelection[$b] = $listSelection[$i];
+                   $b++;                     
+                }
+            }
+        }     
+        
+        select -r $filteredSelection;
+        
+    }
+    global proc string[] filterTransform(string $inShape[]) 
+    {
+        //Este proc toma un array de objetos y devuelve otro array en el que contengan solo aquellos objetos que son Transform
+         string $transform[];
+         for ($node in $inShape) 
+         {
+            if ( "transform" != `nodeType $node` ) 
+            {
+            // If given node is already a transform, just pass on through
+                string $parents[] = `listRelatives -fullPath -parent $node`;
+                $parents = stringToStringArray ($parents[0], "|");
+                appendStringArray($transform, $parents, size($parents));
+            }
+            else if( "transform" == `nodeType $node`) 
+            {
+                int $transformSize = size($transform);
+                $transform[$transformSize] = $node;
+            }
+        }
+        return $transform;
+    }
+    
+    global proc sortTextScrollList (string $textScrollToSort)
+    {
+       //Este Proc lo que hace es reordenar los elementos del textScrollList
+       int $textScrollSize = `textScrollList -q -ni $textScrollToSort`;
+       string $textScrollToSortItems[] = `textScrollList -q -ai $textScrollToSort`;
+       string $textScrollSortedItems[] = sort($textScrollToSortItems);
+       print "\n";
+       print $textScrollSortedItems;
+       textScrollList -e -ra $textScrollToSort;
+       
+       int $i = 0;
+       for($i = 0; $i < size($textScrollSortedItems); $i++ )
+       {
+           textScrollList -e -a $textScrollSortedItems[$i] $textScrollToSort;
+       }                     
+    }
+}

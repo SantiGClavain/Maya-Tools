@@ -1,0 +1,5 @@
+Instrucciones para ejecutar el "Santiago_BShape_Tool_Layout_Tab"
+
+1) Copiar la carpeta SantiToolsma dentro de la carpeta de maya que hay en documentos
+2) Cargar el Santiago_BShape_Tool_Layout_Tab.mel en el Shelf
+3) Ejecutar y disfrutar

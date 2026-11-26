@@ -1,0 +1,162 @@
+/*
+global proc getCurrentPanelCamera ()
+{
+    string $modelPanels[] =  `getPanel -type modelPanel`;   
+    for ($modelPanel in $modelPanels)
+    {
+        $isActive = `modelEditor -q -av $modelPanel`;
+        if($isActive == 1)
+        {
+            postModelEditorSelectCamera $modelPanel $modelPanel 0;
+        }
+    }
+}
+*/
+
+{
+    // Verificar si la ventana existe y cerrarla
+    if (`window -exists "SantiControlSlider"`) {
+        deleteUI "SantiControlSlider";
+    }
+    
+    // Crear la ventana y asignarla a la variable $mainWindow
+    string $mainWindow = `window -title "Santi Control Slider" "SantiControlSlider"`;
+    
+
+    
+    int $horiCheckVal = 1;
+    int $vertCheckVal = 1;
+    string $horizontalValuesField = "horizontalValuesFieldGrp";
+    string $verticalValuesField = "verticalValuesFieldGrp";
+    string $checkBox1 = "HorizontalBox";
+    string $checkBox2 = "VerticalBox";
+    
+    // Crear un layout
+    string $cLayout = `columnLayout -cal "center"`;
+    
+    // Crear un textFieldGroup con la etiqueta "Camera" y asignarlo a la variable $cameraField
+    rowLayout -nc 2; 
+        string $cameraField = `textFieldGrp -ed 0 -label "Camera"`;
+        rowLayout -nc 2; 
+    		string $addSelectedButton = `button -label "Add Selected" -w 80 -h 20 -bgc 0.05 0.6 0.05 "addSelectedButtonName"`; 
+            button -label "Clear Text" -w 55 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearText " + $cameraField);
+        setParent..;
+    setParent..;
+    rowLayout -nc 2;    
+        string $nameCCFG = `textFieldGrp -label "Control Name"`;
+        string $checkParentCamera = `checkBoxGrp -l "Parent Camera" "checkParentCamera"`;
+    setParent..;
+        
+  // Crear un rowLayout para los checkboxes
+    rowLayout -nc 3 -gsp 10 -mar 10 -cw 1 50;
+        
+        text "";
+        // Crear el primer checkbox "Horizontal Slider" y asignarlo a una variable
+        checkBox -label "Horizontal Slider" -cc "intFieldGrp -e -en (`checkBox -q -v $checkBox1`) $horizontalValuesField" -v $horiCheckVal $checkBox1;
+        
+        // Crear el segundo checkbox "Vertical Slider" y asignarlo a una variable
+        checkBox -label "Vertical Slider" -cc "intFieldGrp -e -en (`checkBox -q -v $checkBox2`) $verticalValuesField" -v $vertCheckVal $checkBox2;
+        
+    // Usar setParent para colocar el tercer control en el medio
+    setParent..;
+    
+    // Crear un textFieldGroup con dos campos de texto vacíos y asignarlo a una variable
+    intFieldGrp -label "Horizontal Limit" -nf 2 -v1 0 -v2 1 -en $horiCheckVal $horizontalValuesField;
+    intFieldGrp -label "Vertical Limit" -nf 2 -v1 0 -v2 1 -en $vertCheckVal $verticalValuesField;
+
+    text " ";
+    
+    columnLayout -cat "left" 200;
+    
+    string $createSliderButton = `button -label "Create Slider" -bgc 0 0.5 0 "createSliderButtonName"` ; 
+    
+    //añadimos las funciones a los botones, es más sano así
+    button -e -c ("AddUniqueItemCamera " + $cameraField) $addSelectedButton;
+    button -e -c ("CreateSliderButtonRun " + $cameraField) $createSliderButton;
+       
+    // Mostrar la ventana
+    showWindow $mainWindow;
+    window -e -wh 600 250 $mainWindow;
+    
+    proc AddUniqueItemCamera (string $textFieldName)
+    {
+        string $selList[] = `ls -sl`;
+        if(size($selList) == 0)
+        {
+          string $currentCamera[] = `getCurrentPanelCamera`;
+          textFieldGrp -e -tx $currentCamera[0] $textFieldName;
+        }
+        
+        if(size($selList) > 0){
+           
+           textFieldGrp -e -tx $selList[0] $textFieldName;
+        }
+        
+        if(size($selList) > 1){
+            print "\n Multiple Objects Selected, addind first selected object";
+        }
+        
+    }
+    
+    proc CreateSliderButtonRun ( string $CameraName)
+    {
+        
+    }
+    
+    proc CreateSliderButton ()
+    {
+            //Creamos un grupo vacío en 
+           group -n "CC_Slider_group" -em -r -p "front";
+           move -r 0 0 -50;
+           ToggleLocalRotationAxes;
+           
+           
+    }
+    
+    proc ClearText (string $textFieldGrpName)
+    {
+        textFieldGrp -e -tx "" $textFieldGrpName;
+    }
+    
+    proc GetItemList (string $textScrollListName)
+    {
+        select -cl;
+        string $selectedItems[] = `textScrollList -q -si $textScrollListName`;
+        select $selectedItems;
+        
+    }
+    
+    proc GetUniqueItemList (string $textScrollListName)
+    {
+        select -cl;
+        string $selectedItems[] = `textScrollList -q -ai $textScrollListName`;
+        select $selectedItems;
+        
+    }  
+    
+    proc string[] getCurrentPanelCamera ()
+    {
+        select -cl;
+        string $sel[];
+        string $modelPanels[] =  `getPanel -type modelPanel`;   
+        for ($modelPanel in $modelPanels)
+        {
+            $isActive = `modelEditor -q -av $modelPanel`;
+            if($isActive == 1)
+            {
+                postModelEditorSelectCamera $modelPanel $modelPanel 0;
+            }
+        }
+        
+        $sel = `ls -sl`;
+        print $sel;    
+        return $sel;
+
+
+    }  
+
+}
+
+
+
+

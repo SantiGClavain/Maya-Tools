@@ -1,0 +1,23 @@
+/*
+SceneMaterialList:
+Este script lo que hace es crear un Array de los materiales que hay en cada objeto seleccionable en escena llamado $materialList y después purga todos
+los materiales repetidos en dicho Array devolviendo un Array enlistando todos los materiales usados en escena llamado $purgedMaterialist.
+*/
+
+global proc string[] sceneMaterialList()    
+    {
+    string $sceneSGList[] =  `ls -type shadingEngine`;
+    string $materialList[]; 
+    int $i;
+    for($i = 0; $i < size($sceneSGList); $i++){
+        string $material[] = `listConnections ($sceneSGList[$i] + ".surfaceShader")`;        
+        $materialList[$i] = $material[0];        
+    }
+    
+    //purgar nombres repetidos
+    string $purgedMateriaList[] = `stringArrayRemoveDuplicates $materialList`;
+    
+    print $purgedMateriaList ;
+    return $purgedMateriaList;
+    
+    }

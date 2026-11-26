@@ -1,0 +1,16 @@
+global proc showVisibleLocalAxes()
+{
+    string $allObjs[] = `ls -type transform`;
+    
+    for ($obj in $allObjs)
+    {
+        // Comprobamos que el objeto está visible y no es un nodo intermedio
+        if (`getAttr ($obj + ".visibility")` && !`getAttr ($obj + ".intermediateObject")`)
+        {
+            if (`objExists ($obj + ".displayLocalAxis")`)
+            {
+                setAttr ($obj + ".displayLocalAxis") 1;
+            }
+        }
+    }
+}

@@ -1,0 +1,596 @@
+//SANTI ORIENTER TOOL V1.3//
+/*
+Esta es una aplicación que nos permite abrir un Layout para poder definir a través de tres textFields un nuevo pivot así como la normal y el pole Vector 
+para asignarlo al objeto que tengamos sleccionado cuando le demos al botón verde de Orient Object.
+
+V1.1 Se ha cambiado el botón "View Locators" por otro que se llama "Set Aimer Locators" que crea un set de locators que se puede usar no solo para previsualizar sino como "Fast Rig" 
+y orientar el objeto a través del Y_Axis como si fuera un Aimer
+
+V1.2 Se a añadido en cada columna de textField Buttons un botón para generar un cluster en la selección que haya en el texField de turno. Tambien se ha añadido al final un botón para crear clusters con la selección actual
+
+V1.3 Se ha añadido la posibilidad de poder elegir en las filas de definición del Normal y PV qué ejes van a ser los que apunten o funcionen como Pole Vectors.
+*/
+//SANTI ORIENTER TOOL//
+{    
+
+  	string $windowName = "Santi_Orienter_Tool";
+	if (`window -exists $windowName`)        //init Singleton
+	{
+	  deleteUI $windowName;  
+	}                                         //end Singleton
+	window -t "Santi_Orienter_Tool_V1.2" -wh 300 200 $windowName;
+	
+    columnLayout -cal "center" -mar 25 -rs 20;
+    //columnLayout -cal "center" -rs 20;
+	    text -l "AIMER CENTER POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 2;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollCenterSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollCenterSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollCenterSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollCenterSelectedList");   
+	        setParent..;
+            textScrollList -numberOfRows 5 -allowMultiSelection true -showIndexedItem 3 "SantiTextScrollCenterSelectedList";  
+
+	    setParent..; 
+	    text -l "AIMER TARGET POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 3;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollYAxisSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollYAxisSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollYAxisSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollYAxisSelectedList");   
+	        setParent..;
+        	string $yAxisTScroll = `textScrollList -numberOfRows 5 -allowMultiSelection true
+            -showIndexedItem 3 "SantiTextScrollYAxisSelectedList"`;
+            
+            columnLayout;
+            
+            //Radio Buttons INIT
+            string $radioAimerTittle = `text -l "Aimer Axis"`;
+            string $radioAimer = `radioCollection "radioAimer"`;
+            string $normalX = `radioButton -l "X" "X"`;
+            string $normalY = `radioButton -select -l "Y" "Y"`;
+            string $normalZ = `radioButton -l "Z" "Z"`;
+            
+            setParent..;
+	    setParent..;
+	    
+	    text -l "AIMER PV POSITION" -font "boldLabelFont" -h 15 -rs 0 -ww false;			
+	    rowLayout -nc 3;
+	        columnLayout;
+	        		button -label "Add Item" -w 50 -h 20 -bgc 0.05 0.6 0.05 -c ("AddItemList SantiTextScrollXAxisSelectedList"); 
+	        		button -label "Quit Item" -w 50 -h 20 -c ("QuitItemList SantiTextScrollXAxisSelectedList"); 
+                    button -label "Clear List" -w 50 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemList SantiTextScrollXAxisSelectedList");
+                    button -label "Create Cluster" -w 75 -h 20 -bgc 0.2 0.2 0.5 -c ("OrienterCreateCLuster SantiTextScrollXAxisSelectedList");
+	        setParent..;
+        	textScrollList -numberOfRows 5 -allowMultiSelection true
+            -showIndexedItem 3 "SantiTextScrollXAxisSelectedList";
+                        columnLayout;
+                        
+            //CHECKBOXES INIT
+            // Primero creamos los checkboxes para definir las variables y luego añadimos sus comandos para que puedan accederse entre ellos a través de sus variables en todo momento             
+            string $radioPVTittle = `text -l "Pole Vector Axis"`;
+            string $radioPV = `radioCollection "radioPV"`;
+            string $poleX = `radioButton -select -l "X" "X"`;
+            string $poleY = `radioButton -l "Y" "Y"`;
+            string $poleZ = `radioButton -l "Z" "Z"`;
+            //CHECKBOXES END
+
+            
+            setParent..;
+	    setParent..;    
+  	rowLayout -nc 3 -cw2 125 125;
+    		button -label "Orient Object" -w 100 -h 20 -bgc 0 0.5 0 -c ("CheckOrienter SantiTextScrollCenterSelectedList SantiTextScrollYAxisSelectedList SantiTextScrollXAxisSelectedList 0 " + $radioAimer + " " + $radioPV); // create a button
+    		button -label "Set Aimer Locators" -w 100 -h 20 -bgc 0 0 0.5 -c ("CheckOrienter SantiTextScrollCenterSelectedList SantiTextScrollYAxisSelectedList SantiTextScrollXAxisSelectedList 1 " + $radioAimer + " " + $radioPV ); // create a button
+//    		button -label "Create Cluster" -w 100 -h 20 -bgc 0.2 0.2 0.5 -c ("CreateCluster;" + "repeatLast -ac CreateCluster;"); // create a button SantiCreateCluster
+       button -label "Create Cluster" -w 100 -h 20 -bgc 0.2 0.2 0.5 -c ("SantiCreateCluster;" + "repeatLast -ac SantiCreateCluster;");
+    	setParent..;
+    	
+    	rowLayout -nc 3 -cw2 125 125;
+    		button -label "Freeze Scale" -w 100 -h 20 -bgc 0.3 0.5 0.8 -c ("OrienterFreezeScale"); // create a button
+    		button -label "Clear All" -w 100 -h 20 -bgc 0.3 0.1 0.1 -c ("ClearItemListAll");
+    	setParent..;
+    	 rowLayout -nc 4;
+	        		button -label "Get Shader" -w 75 -h 20 -c ("getSurfaceShader SantiShaderList");
+	        		button -label "Set Shader" -w 75 -h 20 -c ("AssignShader SantiShaderList"); 	        		
+        	textField -w 150 -editable false "SantiShaderList";                	
+	    setParent..;    
+        
+
+	showWindow $windowName;
+	window -e -wh 390 580 $windowName;	 
+	
+    proc AddItemList(string $textScrollListName)
+    {
+        string $selList[] = `ls -sl`;
+        int $i;
+        for ($i = 0; $i<size($selList); $i++)
+        {
+            textScrollList -e -append $selList[$i] $textScrollListName;
+        }
+        
+    }
+    
+    proc QuitItemList(string $textScrollListName)
+    {
+        int $indexItem[] = `textScrollList -q -sii $textScrollListName`;
+        int $i;
+        for ($i = 0; $i < size($indexItem); $i++)
+        {
+            textScrollList -e -rii $indexItem[$i] $textScrollListName;    
+        }        
+    }
+    
+    proc ClearItemList (string $textScrollListName)
+    {
+        textScrollList -e -ra $textScrollListName;
+    }
+    
+    proc ClearItemListAll ()
+    {
+        textScrollList -e -ra "SantiTextScrollCenterSelectedList";
+        textScrollList -e -ra "SantiTextScrollYAxisSelectedList";
+        textScrollList -e -ra "SantiTextScrollXAxisSelectedList";
+    }
+    
+    proc string CreateLoc (string $textScrollListName, string $locName, string $targetObject)
+    {
+        string $parentObject;
+        int $isParent = 1;
+        
+        string $listRelativesTargetObject[] = `listRelatives -p $targetObject`;
+        
+        if ($listRelativesTargetObject[0] != "")
+        {
+            $parentObject = $listRelativesTargetObject[0];
+        }
+        else
+        {
+            $isParent = 0;
+        }
+        
+        select -clear;
+        int $i;
+        string $allItems[] = `textScrollList -q -ai $textScrollListName`;
+        
+        for($i = 0; $i<size($allItems); $i++)
+        {        
+            select -add $allItems[$i];
+        }
+        
+        CreateCluster;
+        
+        string $cluster[] = `ls -sl`;    
+        string $loc[] = `spaceLocator -n $locName`;
+        if($isParent == 1)
+        {
+            $loc = `parent $loc $parentObject`;
+        }    
+        select -cl;
+        
+        select -add $cluster[0];
+        select -add $loc[0];
+        
+        string $pointCons[] = `pointConstraint`;
+        
+        delete $cluster; //Eliminando este target eliminamos tambien el constraint, no hace falta ejecutar otra vez delete
+        
+        return $loc[0];               
+    }
+    
+    proc CheckOrienter(string $centerScrollListName, string $aimerAxisScrollListName, string $poleAxisScrollListName, int $checkLocators, string $aimerCollection, string $poleCollection )
+    {
+      int $centerScrollListNameSize = `textScrollList -q -ni $centerScrollListName`;
+      int $aimerAxisScrollListNameSize = `textScrollList -q -ni $aimerAxisScrollListName`;
+      int $poleAxisScrollListNameSize = `textScrollList -q -ni $poleAxisScrollListName`;
+      
+      string $radioAimerAxis = `radioCollection -q -select $aimerCollection`;
+      string $radioPoleAxis = `radioCollection -q -select $poleCollection`;      
+      
+      string $center;
+      string $aimerAxis;
+      string $poleAxis;
+      
+      string $sel[] = `ls -sl`;
+      string $targetObject = $sel[0];
+    
+      if($targetObject != "")
+      {    
+          if($centerScrollListNameSize == 0)            //COND1 primero mira si el textField contien algo, si está vacío seleccionará el primer objeto que hay en el selection list
+          {   
+            print "\n Warning: Center Selection is empty, using Target Object center";     
+            $centerSelList = `spaceLocator -n "Root"`;
+            $center = $centerSelList[0];
+            
+            select -cl;    
+            select -add $targetObject;
+            select -add $center;
+    
+            string $pointCons[] = `pointConstraint`;
+            delete $pointCons;
+            
+          }
+          else
+          {
+              $center = `CreateLoc $centerScrollListName "Aimer_Center_Loc" $targetObject`;
+          }
+        
+         if($aimerAxisScrollListNameSize == 0)        //COND2 Mira si hay algun elemento dentro del texField, si no hay nada el programa no debería avanzar y avisar de esta falta
+         {
+            print "\n Error: There is no element to set the Normal Vector";
+      
+         }
+         else
+         {
+            $aimerAxis = `CreateLoc $aimerAxisScrollListName "Aimer_Loc" $targetObject`; 
+         }
+         
+         if($poleAxisScrollListNameSize == 0)    //COND3 Mira si hay algún elemento que funcione de pole vector, si no hay ninguno, el programa puede avanzar pero sin especificar Pole Vector
+         {
+            print "\n Warning: Pole Vector is empty, using Scene Up";
+         }
+         else
+         {
+            $poleAxis = `CreateLoc $poleAxisScrollListName "Pole_Loc" $targetObject`; 
+         }
+         
+         if($aimerAxis != "")
+         {
+              if($radioAimerAxis != $radioPoleAxis)
+              { 
+                              
+                 if($checkLocators == 0)
+                 {
+                     print ("\n Running SANTI_ORIENTER");
+                     OrientPivot $targetObject $center $aimerAxis $poleAxis $aimerCollection $poleCollection;
+                 }
+                 else if($checkLocators == 1)
+                 {
+                     print ("\n Running Aimer Setup \n");
+                     CreateAimerSetup $targetObject $center $aimerAxis $poleAxis $aimerCollection $poleCollection;
+                 }
+             }
+             else if($radioAimerAxis == $radioPoleAxis)
+             {
+                 print ("\n Error: Aimer Axis and Pole Vector Axis cannot be the same \n");
+             }
+         }
+      }
+      else
+      {
+          print "\n Orientator Error: Theres is no target object selected to set center";
+      } 
+        
+      
+    }
+    
+    proc OrientPivot(string $targetObjectName, string $centerName, string $aimerAxisName, string $poleAxisName, string $aimerCircleCollection, string $poleCircleCollection)
+    {
+        
+        float $aimerFloatArray[] = `RadioToArray $aimerCircleCollection`;
+        float $poleFloatArray[] = `RadioToArray $poleCircleCollection`;
+        
+        select -cl;
+        select $aimerAxisName;
+        select -add $centerName;
+                
+        
+        if ($poleAxisName != "")
+        {
+            aimConstraint -w 1 -aim $aimerFloatArray[0] $aimerFloatArray[1] $aimerFloatArray[2] -u $poleFloatArray[0] $poleFloatArray[1] $poleFloatArray[2] -wuo $poleAxisName -wut "object"; 
+        }
+        else
+        {
+            aimConstraint -w 1 -aim $aimerFloatArray[0] $aimerFloatArray[1] $aimerFloatArray[2] -u $poleFloatArray[0] $poleFloatArray[1] $poleFloatArray[2] -wut "scene"; 
+        }
+    
+        float $orientVector[] = `xform -query -ws -rotation $centerName`;
+        float $positionVector[] = `xform -q -ws -pivots $centerName`;
+    
+    
+        
+        select -cl;
+        select $targetObjectName;
+        bakeCustomOrient $orientVector[0] $orientVector[1] $orientVector[2];
+        xform -ws -piv $positionVector[0] $positionVector[1] $positionVector[2] $targetObjectName;
+      
+        //Cleaning remains
+        delete $centerName;
+        delete $aimerAxisName;
+        delete $poleAxisName; 
+                         
+        }
+
+    proc CreateAimerSetup(string $targetObjectName, string $centerName, string $aimerName, string $poleAxisName, string $aimerCircleCollection, string $poleCircleCollection)
+    {
+        float $aimerFloatArray[] = `RadioToArray $aimerCircleCollection`;
+        float $poleFloatArray[] = `RadioToArray $poleCircleCollection`;
+                
+        string $parentName[] = `duplicate -n ($centerName + "_Setup") $centerName`;
+        string $centerNameParent[] = `parent $centerName $parentName[0]`;
+        $centerName = $centerNameParent[0];
+        print ("\n " + $centerName);
+        string $aimerNameParent[] = `parent $aimerName $parentName[0]`;
+        $aimerName = $aimerNameParent[0];
+        select -cl;
+        select $aimerName;
+        select -add $centerName;
+    
+        if ($poleAxisName != "")
+        {
+            aimConstraint -w 1 -aim $aimerFloatArray[0] $aimerFloatArray[1] $aimerFloatArray[2] -u $poleFloatArray[0] $poleFloatArray[1] $poleFloatArray[2] -wuo $poleAxisName -wut "object";
+            select -cl;
+            select $centerName;
+            select -add $poleAxisName;
+            string $poleAimConst[] = `aimConstraint -w 1 -aim 0 -1 0`;
+            delete $poleAimConst;
+            parent $poleAxisName $parentName[0];
+            string $poleAxisNameParent[] = `pickWalk -d down`;
+            $poleAxisName = $poleAxisNameParent[0];
+            
+            setAttr ($poleAxisName + ".overrideEnabled") 1;
+            setAttr ($poleAxisName + ".overrideColor") 5;    
+            
+        }
+        else
+        {
+            aimConstraint -w 1 -aim 0 1 0 -u 1 0 0 -wut "scene";
+            
+        }
+            
+    
+        float $orientVector[] = `xform -query -ws -rotation $centerName`;
+        
+        rotate $orientVector[0] $orientVector[1] $orientVector[2] $aimerName;    
+    
+        setAttr ($centerName + "|Aimer_Center_LocShape.localScaleX") 0.2;
+        setAttr ($centerName + "|Aimer_Center_LocShape.localScaleY") 0.2;
+        setAttr ($centerName + "|Aimer_Center_LocShape.localScaleZ") 0.2;
+        
+        setAttr ($centerName + "|Aimer_Center_LocShape.overrideEnabled") 1;
+        setAttr ($centerName + "|Aimer_Center_LocShape.overrideColor") 17;   
+        
+        setAttr ($aimerName + "Shape.overrideEnabled") 1;
+        setAttr ($aimerName + "Shape.overrideColor") 13;          
+        
+        select -cl;
+        select $targetObjectName;
+        select -add $centerName;        
+        getUIComponentDockControl("Tool Settings", false);
+
+        print "Aimer Setup Created";               
+    }
+    
+    proc OrienterCreateCLuster (string $textScrollListName)
+    {
+           
+        select -clear;
+        int $i;
+        string $allItems[] = `textScrollList -q -ai $textScrollListName`;
+        
+        for($i = 0; $i<size($allItems); $i++)
+        {        
+            select -add $allItems[$i];
+        }
+        
+        CreateCluster;
+    }
+    
+    proc OrienterFreezeScale ()
+    {
+        makeIdentity -apply true -t 0 -r 0 -s 1 -n 0 -pn 1;
+    }
+    
+    proc getSurfaceShader (string $shaderListName) 
+    {
+    
+        string $selList[] = `ls -sl`;
+        select -r $selList[0]; 
+        //string $myShapeNode[] = `listRelatives -children -shapes $selList[0]`;
+        string $myShapeNode[] = `pickWalk -d down`;
+        string $mySGs[] = `listConnections -type shadingEngine $myShapeNode[0]`;
+        string $surfaceShader[] = `listConnections ($mySGs[0] + ".surfaceShader")`;
+        
+        textField -e -text $surfaceShader[0] $shaderListName;
+    //textScrollList -e -append $surfaceShader[0] $shaderListName;
+    
+    //return $surfaceShader[0];
+    }
+    
+    proc AssignShader( string $materialName )
+    {
+    
+    // current selection
+    string $objectName[] = `ls -sl -fl`;
+    int $numberOfObjects = size($objectName);
+    
+    if($numberOfObjects != 0 )
+        {
+            for($i=0; $i<$numberOfObjects; $i++)
+            {
+            // select object
+            select -r $objectName[$i];
+            // assign material
+            hyperShade -assign $materialName;
+            }
+        } 
+        else 
+        {
+         print "No object selected";
+         
+        }
+    
+    select -r $objectName;
+    
+    }
+    
+    proc SantiCreateCluster()
+    { 
+        string $currentFocusPanel = `getPanel -withFocus`; 
+        CreateCluster;
+        print $currentFocusPanel;
+        setFocus $currentFocusPanel;
+        select -cl;        
+    }
+    
+    proc CheckNormalsOn (string $axisNormal0, string $axisNormal1, string $axisNormal2)
+    {
+        string $runArray[] = {$axisNormal0, $axisNormal1, $axisNormal2 };
+        print $runArray;
+        
+        print "\n CheckNormalsOn Init";
+        
+        int $normalValue1 = `checkBox -q -v $axisNormal1`;
+        int $normalValue2 = `checkBox -q -v $axisNormal2`;
+        string $oldNormal = "";
+
+        print "\n Normal If";
+        
+        if($normalValue1 == 1)
+        {
+
+            $oldNormal = `checkBox -q -l $axisNormal1`;
+            checkBox -e -v 0 $axisNormal1;
+
+        }
+        else if($normalValue2 == 1)
+        {
+            $oldNormal = `checkBox -q -l $axisNormal2`;
+            checkBox -e -v 0 $axisNormal2;
+        }
+      
+        int $i = 0;
+        int $ArrayXYZ[] = {0 , 0 , 0};
+        
+        for ($i = 0; $i<3; $i++){
+            string $normalAxis = `checkBox -q -l $runArray[$i]`;
+            int $value = `checkBox -q -v $runArray[$i]`;
+            if($normalAxis == "X"){
+                $ArrayXYZ[0] = $value;
+            }
+            else if ($normalAxis == "Y"){
+                $ArrayXYZ[1] = $value;
+                
+            }
+            else if($normalAxis == "Z"){
+                $ArrayXYZ[2] = $value;
+            }
+        }
+        
+        print $ArrayXYZ;        
+
+        $currentNormal = `checkBox -q -l $axisNormal0`;
+        
+        print ("\n Current Normal is changed from " + $oldNormal + " to " + $currentNormal);
+        
+        print "\n CheckNormalsOn end";             
+        
+    }        
+       
+        
+    proc CheckPVOn (string $axisPV0, string $axisPV1, string $axisPV2)
+    {
+        string $runArray[] = {$axisPV0, $axisPV1, $axisPV2};
+        print "\n CheckPVOn Init";
+        int $PVValue1 = `checkBox -q -v $axisPV1`;
+        int $PVValue2 = `checkBox -q -v $axisPV2`;
+        string $oldPV = "";
+
+        print "\n PV If";
+
+        if($PVValue1 == 1)
+        {
+            checkBox -e -v 0 $axisPV1;
+            $oldPV = `checkBox -q -l $axisPV1`;
+        }
+        else if($PVValue2 == 1)
+        {
+            checkBox -e -v 0 $axisPV2;
+            $oldPV = `checkBox -q -l $axisPV2`;
+            
+        }
+        
+        int $i = 0;
+        int $ArrayXYZ[] = {0 , 0 , 0};
+        
+        for ($i = 0; $i<3; $i++){
+            string $normalAxis = `checkBox -q -l $runArray[$i]`;
+            int $value = `checkBox -q -v $runArray[$i]`;
+            if($normalAxis == "X"){
+                $ArrayXYZ[0] = $value;
+            }
+            else if ($normalAxis == "Y"){
+                $ArrayXYZ[1] = $value;
+                
+            }
+            else if($normalAxis == "Z"){
+                $ArrayXYZ[2] = $value;
+            }
+        }
+        
+        print $ArrayXYZ;
+        
+        $currentPV = `checkBox -q -l $axisPV0`;
+        print ("\n Current Pole Vector is changed from " + $oldPV + " to " + $currentPV );            
+
+        print "\n CheckPVOn End";
+    }
+    
+    proc ChecksCheckOff (string $axis0, string $axisA, string $axisB)
+    {
+        int $aValue = `checkBox -q -v $axisA`;
+        int $bValue = `checkBox -q -v $axisB`;
+               
+        if($aValue == 0 && $bValue == 0)
+        {
+            checkBox -e -v 1 $axis0;
+        }
+
+    }
+    
+    proc PrintChecks( string $normalY1, string $normalX1, string $normalZ1, string $poleVY1, string $poleVX1, string $poleVZ1)
+    {
+        int $NYValue = `checkBox -q -v $normalY1`;
+        int $NXValue = `checkBox -q -v $normalX1`;
+        int $NZValue = `checkBox -q -v $normalZ1`;
+
+        int $PVYValue = `checkBox -q -v $poleVY1`;
+        int $PVXValue = `checkBox -q -v $poleVX1`;
+        int $PVZValue = `checkBox -q -v $poleVZ1`;
+        
+        int $ChecksResults[] = {$NYValue, $NXValue, $NZValue, $PVYValue, $PVXValue, $PVZValue};
+
+        print "\n ";                                 
+        print $ChecksResults;                        
+                             
+    }    
+    
+    proc float[] RadioToArray(string $radioAxisCollection)
+    {
+        string $radioSelect = `radioCollection -q -select $radioAxisCollection`;
+
+        float $radioIntArray[] = {0, 1, 0};
+        
+        print $radioSelect;
+
+        switch ($radioSelect)
+        {
+          case "X":
+          $radioIntArray = {1, 0, 0};
+          break;
+          
+          case "Y":
+          $radioIntArray = {0, 1, 0};
+          break;
+          
+          case "Z":
+          $radioIntArray = {0, 0, 1};
+          break;    
+        }
+        
+        return $radioIntArray;
+                
+    }                
+ 
+}

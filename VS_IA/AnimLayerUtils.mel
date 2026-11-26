@@ -1,0 +1,101 @@
+// AnimLayerUtils.mel - Funciones para manejo de capas de animación
+
+// Obtener capas animación seleccionadas
+global proc string[] getSelAnimLayers() {
+    string $selectedLayers[] = `getSelectedAnimLayer("AnimLayerTab")`;
+    return $selectedLayers;
+}
+
+// Obtener todas las capas de animación
+global proc string[] getAllAnimLayers() {
+    string $allLayers[] = `ls -type "animLayer"`;
+    return $allLayers;
+}
+
+// Seleccionar capas
+global proc string[] selectLayer(string $names[], int $addRoot) {
+    // Si no se proporcionan nombres, crear lista vacía
+    if (size($names) == 0) {
+        $names = {};
+    }
+    
+    // Seleccionar capa base si se requiere
+    if ($addRoot) {
+        string $rootLayer = `animLayer -q -root`;
+        if (!`inArray $rootLayer $names`) {
+            string $temp[] = $names;
+            $names = {};
+            $names[size($names)] = $rootLayer;
+            for ($layer in $temp) {
+                $names[size($names)] = $layer;
+            }
+        }
+    }
+    
+    // Si no hay nada que seleccionar, retornar
+    if (size($names) == 0) {
+        return {};
+    }
+    
+    // Seleccionar/deseleccionar capas
+    string $allAnim[] = getAllAnimLayers();
+    for ($layer in $allAnim) {
+        if (!`inArray $layer $names`) {
+            // Deseleccionar
+            eval("animLayerEditorOnSelect \"" + $layer + "\" 0");
+        } else {
+            // Seleccionar
+            eval("animLayerEditorOnSelect \"" + $layer + "\" 1");
+        }
+    }
+    return $names;
+}
+
+// Obtener curvas de las capas
+global proc string[] getCurvesFromLayers(string $objects[], string $layers[]) {
+    if (size(getAllAnimLayers()) == 0) {
+        return {};
+    }
+    
+    string $sel[] = getSelAnimLayers();
+    
+    // Construir menú de capas de animación si no existe
+    eval("if (!`exists selectLayer`) source buildSetAnimLayerMenu;");
+    
+    // Deseleccionar todo
+    selectLayer({}, 0);
+    
+    string $curves[] = {};
+    
+    for ($layer in $layers) {
+        // Seleccionar capa
+        eval("selectLayer " + $layer + " ;");
+        
+        // Obtener curvas
+        string $getCurves[] = `keyframe -q -name -selected 0 $objects`;
+        if (size($getCurves) > 0) {
+            string $temp[] = $curves;
+            $curves = {};
+            for ($curve in $temp) {
+                $curves[size($curves)] = $curve;
+            }
+            for ($curve in $getCurves) {
+                $curves[size($curves)] = $curve;
+            }
+        }
+        
+        // Deseleccionar todo
+        selectLayer({}, 0);
+    }
+    
+    // Seleccionar selección original
+    selectLayer($sel, 0);
+    
+    return $curves;
+}
+
+// Ejemplo de uso
+string $curves[] = getCurvesFromLayers({"pCone1"}, getSelAnimLayers());
+for ($curve in $curves) {
+    print($curve + "\n");
+}

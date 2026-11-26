@@ -1,0 +1,18 @@
+/*
+Hide local Axis in hierarchy by Santiago González Clavaín:
+1) Select hierarchy
+2) Run Script
+3) If are any object with the loacl axis On, turn it off.... very visual useful
+*/
+{
+    string $select[] = `ls -sl`;
+    for ($i = 0; $i < size($select); $i++) {
+        // Verificamos si el atributo existe
+        if (`attributeQuery -node $select[$i] -exists "displayLocalAxis"`) {
+            // Si está activado, lo desactivamos
+            if (`getAttr ($select[$i] + ".displayLocalAxis")` == 1) {
+                setAttr ($select[$i] + ".displayLocalAxis") 0;
+            }
+        }
+    }
+}

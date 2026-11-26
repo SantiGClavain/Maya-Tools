@@ -1,0 +1,40 @@
+//SANTI FBXASCII CLEANER LAYOUT//
+
+DESCRIPCIÓN
+Este es un script que ejecuta desde un MEL (ASCII_Cleaner_Layout.mel) código en Pymel (ReplaceFBXASC.py). 
+El código Pymel contiene funciones para poder renombrar según la opción cualquier objeto en escena sustituyendo cualquier nomenclatura FBXASCII por una barra baja.
+
+REQUISITOS:
+Hay que tener instalado el Pymel de antemano. En un principio por defecto Maya lo instala, pero parace ser que las ultimas versiones no instala el paquete.
+
+Para poder solucionar dicho requisito hhay que seguir los siguientes pasos:
+
+	1) Instalar Python si antes no estaba instalado. Python no se instala junto a Maya por muchos tabs de Pymel que se pueda abrir desde Maya.
+	2) Desde el CMD (Window+R y despues escribir CMD) ir a la ruta donde está el mayapy (más o menos C:\Program Files\Autodesk\Maya[version]\bin)
+	3) Escribir el comando "mayapy -m pip install pymel"
+
+Y listo, tardará unos segunditos que se ejecute la instalación pero desde el Cmd con colorines debe aparecer el feedback.
+
+
+INSTALACIÓN DE FBXASCII CLEANER LAYOUT
+Para abrir el Layout y hacer funcionar el código hay que cumplimentar los siguientes pasos:
+ 
+	1) Copiar el archivo ReplaceFBXASC.py la ruta de scripts de maya por defecto 
+	   La ruta viene a ser más o menos C:\Users\USER\Documentos\maya\scripts ó clickar documentos, luego maya y luego scripts.
+	   Es muy posible que tengamos que reiniciar el Maya para que el programa reconsidere el cambio de contenido en la ruta.
+
+	2) Desde el Script Editor del Maya cargamos el MEL y arrastramos su código para crear el botón:
+	   Cuidado con salvar el Mel porque normalmente cuando arrastramos vaciamos el Tab.
+
+	3) Ejecutar el botón y disfrutar
+
+FUNCIÓN DE LOS BOTONES:
+    - Clean Selected (VERDE liviano): Renombra el objeto seleccionado de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+    - Clean Selected Hierarchy (AZUL moderado): Renombra el objeto seleccionado y sus hijos de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+    - Clean All (ROJO cuidado): Renombra los objetos que hay en escena de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+
+En cualquier caso en el Script Editor nos dará feedback de los objetos que son renombrados 
+y maracará el final de la ejecución imprimiendo el mensaje de los nodos renombrados sobre el total de seleccionados según la opción.
+
+ICON:
+He diseñado un Icono expresamente para este script. Una señal de prohibido el paso sobre la palabra FBXASCII y sobre fondo gris.

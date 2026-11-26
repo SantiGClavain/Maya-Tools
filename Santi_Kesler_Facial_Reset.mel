@@ -1,0 +1,24 @@
+/*
+Santi_Kessler_Facial_Reset
+Este es una expresión que l oque hace es resetear un rig facial sencillo que hice para Kessler, para una porpuesta futura en caso de ampliar
+modulos con faciales sencillas. A través del ResetPigFacial
+*/
+scriptJob -attributeChange "Reset_Facial.reset" "ResetPigFacial";
+
+global proc ResetPigFacial(){
+    int $restValue = `getAttr "Reset_Facial.reset"`;
+    if($restValue == 1){
+    setAttr "CC_Mouth.Show_Mouth" 0;
+    setAttr "CC_Mouth.translateY" 0;
+    setAttr "CC_Mouth.translateX" 0;
+    setAttr "CC_Happy_Sad.translateY" 0;
+    setAttr "CC_Blink.Happy" 0;
+    setAttr "CC_Blink.Blink" 0;
+    
+    setAttr "Reset_Facial.reset" 0;
+    }
+
+}
+
+
+

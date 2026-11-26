@@ -1,0 +1,487 @@
+/*
+Santi Illuminate:
+Este es un script basado en unmel anterior llamado Illuminate.mel pero con modificaciones y añadidos que la hace más user friendly.
+
+Las modificaciones en esencia es:
+
+    - Que se muestre el highlight de los objetos seleccionados
+    - Se ha añadido un botón para resetear los settings para traerlos a un valor más o menos por defecto.
+    - También se ha desactivado las lineas de los comandos:
+        string $cmd = "setRendererInModelPanel \"ogsRenderer\" ";
+        eval( $cmd, "modelPanel4" );
+      Ya que manejan un renderer que no se usa en la version de Maya que he estado haciendo este codigo (Maya 2026)
+
+    -  Se ha añadido una lista de CheckBoxes con las opciones que configura los comandos de los botones "White" y "Warm" con sus valores por defecto para poder restear con el botón Reset.
+    - La lista de CheckBoxes se puede editar para personalizar la ejecución del botón Reset
+    -  Se ha añadido un botón "Reset Checks" que resetea los checkBoxes a su valor por defecto.
+*/
+
+{
+    global proc illumiMate()
+    {
+        // Crear variable con los nombres de los checkBoxes
+            string $checkBoxesNames[] = 
+            {
+                "allObjectsCheckBox",
+                "polymeshesCheckBox",
+                "gridCheckBox",
+                "smoothWireframeCheckBox",
+                "twoSidedLightingCheckBox",
+                "selectionHiliteDisplayCheckBox",
+                "colorManagementCheckBox",
+                "displayLightsCheckBox",
+                "setWireframeOnShadedOptionCheckBox",
+                "smoothShadedCheckBox",
+                "imagePlaneCheckBox",
+                "shadowsCheckBox",
+                "deleteLightSetCheckBox"
+            };
+
+        if (`window -ex illumiMateUI`)
+            deleteUI illumiMateUI;
+        
+        int $widthWindow = 550;
+        int $heighthWindow = 300;
+
+        window -title "illumiMate" -menuBar 0 -mxb 0   -mnb 0 illumiMateUI;
+        columnLayout -adjustableColumn true;
+        text -label "";
+        rowLayout -numberOfColumns 2 -rowAttach 1 "top" 0 ilumnRowLayout; 
+            rowColumnLayout -rowSpacing 2 10 -numberOfColumns 7 -columnWidth 1 10 -columnWidth 2 100 -columnWidth 3 10 -columnWidth 4 100 -columnWidth 5 10 -columnWidth 6 100 -columnWidth 7 10;
+            text -label "";  
+            button -label "White" -command "jwSetLight(0);" whiteButton;
+            text -label "";  
+            button -label "Warm" -command "jwSetLight(1);" warmButton;   
+            text -label "";  
+            button -label "Reset" -command ("resetSettings "+ $checkBoxesNames[0] + " " + $checkBoxesNames[1] + " " + $checkBoxesNames[2] + " " + $checkBoxesNames[3] + " " + $checkBoxesNames[4] + " " + $checkBoxesNames[5] + " " + $checkBoxesNames[6] + " " + $checkBoxesNames[7] + " " + $checkBoxesNames[8] + " " + $checkBoxesNames[9] + " " + $checkBoxesNames[10] + " " + $checkBoxesNames[11] + " " + $checkBoxesNames[12] + " " + $checkBoxesNames[13] ) resetButton;
+            text -label "";
+            text -label "";
+            button -label "Copy Checks" -command "copyCurrentChecks" copyChecksButton;
+            setParent..;
+            columnLayout -adjustableColumn true -columnAttach "left" 0;
+                        
+            // Crear los checkBoxes
+            checkBox -label "allObjects" -value true "allObjectsCheckBox";
+            checkBox -label "polymeshes" -value true "polymeshesCheckBox";
+            checkBox -label "grid" -value true "gridCheckBox";
+            checkBox -label "smoothWireframe" -value true "smoothWireframeCheckBox";
+            checkBox -label "twoSidedLighting" -value true "twoSidedLightingCheckBox";
+            checkBox -label "selectionHiliteDisplay" -value true "selectionHiliteDisplayCheckBox";
+            checkBox -label "colorManagement" -value true "colorManagementCheckBox";
+            checkBox -label "displayLights" -value false "displayLightsCheckBox";
+            checkBox -label "setWireframeOnShadedOption" -value false "setWireframeOnShadedOptionCheckBox";
+            checkBox -label "smoothShaded" -value true "smoothShadedCheckBox";
+            checkBox -label "imagePlane" -value true "imagePlaneCheckBox";
+            checkBox -label "shadows" -value true "shadowsCheckBox";
+            text -label "----------";
+            checkBox -label "Delete Santi Illuminate Light Set" -value true "deleteLightSetCheckBox";
+            button -label "Reset Checks" -command "resetChecks" resetButton;
+            setParent..;       
+        setParent..;
+        
+        window -e -widthHeight $widthWindow $heighthWindow illumiMateUI;
+
+        showWindow illumiMateUI;
+        
+        
+    }
+
+
+    global proc jwSetLight(int $color)
+    {
+        select -cl;
+        if (`objExists "Santi_Illuminate_SetLight_grp"` == 1)
+        {
+            delete "Santi_Illuminate_SetLight_grp";
+        }
+        //create light rig
+        string $keyANode = `createNode transform -n "keyA"`;
+        string $listSel[] = `ls -sl`;
+        $keyANode =  $listSel[0];
+        setAttr ".translate" -type "double3" 0 -200 0 ;
+        setAttr ".rotate" -type "double3" -30.5 27 4;
+        setAttr ".scale" -type "double3" 1 1 1 ;
+        createNode directionalLight -n "keyAShape" -p $keyANode;
+        setAttr -k off ".v";
+        if ($color == 1){setAttr ".color" -type "float3" 0.94 0.88 0.67 ;}
+        else{setAttr ".color" -type "float3" 0.94 0.94 0.94 ;}
+        setAttr ".urs" no;
+        setAttr ".dms" yes;
+        setAttr ".fs" 5;
+        setAttr ".dr" 8192;
+
+        select $keyANode;
+        DuplicateWithTransform;
+        rename "rimA" ;
+        string $listSelA[] = `ls -sl`;
+        string $rimANode =  $listSelA[0];
+        setAttr ".rotate" -type "double3" -77 -15 256;
+        
+
+        string $topAmbNodeCreate = `createNode transform -n "topAmb"`;
+        string $listSelB[] = `ls -sl`;
+        string $topAmbNode =  $listSelB[0];
+        setAttr ".translate" -type "double3" 0 -100 0 ;
+        setAttr ".rotate" -type "double3" -90 0 0 ;
+        createNode directionalLight -n "topAmbShape" -p $topAmbNode;
+        setAttr -k off ".v";
+        if ($color == 1){setAttr ".color" -type "float3" 0.35 0.32 0.25;}
+        else{setAttr ".color" -type "float3" 0.35 0.35 0.35 ;}
+        setAttr ".urs" no;
+        setAttr ".esp" no;
+
+        string $generalAmbNodeCreate = `createNode transform -n "generalAmb"`;
+        string $listSelC[] = `ls -sl`;
+        string $generalAmbNode =  $listSelC[0];
+        setAttr ".translate" -type "double3" -0.28 -112 2.15;
+        createNode ambientLight -n "generalAmbShape_" -p $generalAmbNode;
+        setAttr -k off ".v";
+        if ($color == 1){setAttr ".color" -type "float3" 0.43 0.40 0.48;}
+        else{setAttr ".color" -type "float3" 0.48 0.48 0.48 ;}
+        setAttr ".urs" no;
+
+        connectAttr -nextAvailable ($generalAmbNode + ".instObjGroups") defaultLightSet.dagSetMembers;
+        connectAttr -nextAvailable ($keyANode + ".instObjGroups") defaultLightSet.dagSetMembers;
+        connectAttr -nextAvailable ($topAmbNode + ".instObjGroups") defaultLightSet.dagSetMembers;
+
+        select -r $keyANode $topAmbNode $generalAmbNode $rimANode;
+        group;
+        xform -ws -piv 0 0 0;
+        rename "Santi_Illuminate_SetLight_grp";
+        setRendererInModelPanel "vp2Renderer" modelPanel4;
+        // Configuración de la visualización del viewport
+        // Habilita el Ambient Occlusion (SSAO)
+        setAttr "hardwareRenderingGlobals.ssaoEnable" 1;
+        // Configura la intensidad del SSAO
+        setAttr "hardwareRenderingGlobals.ssaoAmount" 0.5;
+        // Configura el radio de influencia del SSAO
+        setAttr "hardwareRenderingGlobals.ssaoRadius" 8;
+        // Configura el radio del filtro SSAO
+        setAttr "hardwareRenderingGlobals.ssaoFilterRadius" 8;
+        // Configura el número de muestras para el SSAO
+        setAttr "hardwareRenderingGlobals.ssaoSamples" 32;
+        // Habilita el Multi-Sampling para mejorar la calidad
+        setAttr "hardwareRenderingGlobals.multiSampleEnable" 1;
+        // Configura el número de muestras para el Multi-Sampling
+        setAttr "hardwareRenderingGlobals.multiSampleCount" 16;
+
+        // Cambia el renderizador del panel a OGS (Open Graphics System)
+       // string $cmd = "setRendererInModelPanel \"ogsRenderer\" ";
+       // eval( $cmd, "modelPanel4" );
+
+        // Configuración del modelEditor para el panel modelPanel4
+        // Desactiva la visualización de todos los objetos
+        modelEditor -e -allObjects false modelPanel4;
+        // Muestra solo los polígonos
+        modelEditor -e -polymeshes true modelPanel4;
+        // Oculta la cuadrícula
+        modelEditor -e -grid false modelPanel4;
+        // Activa el sombreado suave
+        modelEditor -e -smoothWireframe true modelPanel4;
+        // Activa el sombreado de dos caras
+        modelEditor -e -twoSidedLighting true modelPanel4;
+        // Oculta la selección
+        modelEditor -e -selectionHiliteDisplay false modelPanel4;
+        // Desactiva la gestión de color
+        //colorManagement -edit -cmEnabled 0;
+        modelEditor -e -cmEnabled false modelPanel4;
+        // Muestra todos los tipos de luz
+        modelEditor -e -displayLights "all" modelPanel4;
+        // Desactiva el wireframe sobre sombreado
+        setWireframeOnShadedOption off modelPanel4;
+        // Configura la apariencia de visualización a sombreado suave
+        modelEditor -e -displayAppearance smoothShaded -activeOnly false modelPanel4;
+        // Muestra los planos de imagen
+        modelEditor -e -imagePlane false modelPanel4;
+        // Muestra las sombras de hardware
+        modelEditor -e -shadows true modelPanel4;
+        // Desactiva el modo de visualización de UV
+        modelEditor -e -useDefaultMaterial false modelPanel4;
+
+/*
+        // Configuración para otros editores personalizados
+        global string $myJwEditor[];
+        if (`size$myJwEditor`>0){
+            string $cmd = "setRendererInModelPanel \"ogsRenderer\" ";
+            eval( $cmd, $myJwEditor );
+            //colorManagement -edit -viewTransformName "Raw (sRGB)";
+            modelEditor -e -allObjects 0 $myJwEditor[0];
+            modelEditor -e -polymeshes true $myJwEditor[0];
+            modelEditor -e -grid false $myJwEditor[0];
+            modelEditor -e -displaySmoothWireframe true $myJwEditor[0];
+            modelEditor -e -twoSidedLighting true $myJwEditor[0];
+            modelEditor -e -selectionHiliteDisplay false $myJwEditor[0];
+            setWireframeOnShadedOption off $myJwEditor[0];
+            modelEditor -e -displayAppearance smoothShaded -activeOnly false $myJwEditor[0];
+            modelEditor -e -imagePlane false $myJwEditor[0];
+            modelEditor -e -hardwareShadows true $myJwEditor[0];
+            modelEditor -e -useDefaultMaterial false modelPanel4;    //
+            }
+        //colorManagement -edit -viewTransformName "Raw (sRGB)";
+        */
+    }
+
+    // Procedimiento para resetear configuraciones
+    global proc resetSettings( string $allObjectsCheckBoxName, string $polymeshesCheckBoxName, string $gridCheckBoxName, string $smoothWireframeCheckBoxName, string $twoSidedLightingCheckBoxName, string $selectionHiliteDisplayCheckBoxName, string $colorManagementCheckBoxName, string $displayLightsCheckBoxName, string $setWireframeOnShadedOptionCheckBoxName, string $smoothShadedCheckBoxName, string $imagePlaneCheckBoxName, string $shadowsCheckBoxName, string $deleteLightSetCheckBoxName  ) 
+    {
+        // Resetear configuraciones de renderizado
+        setAttr "hardwareRenderingGlobals.ssaoEnable" 0;
+        setAttr "hardwareRenderingGlobals.ssaoAmount" 0.5;  // Valor por defecto de Maya
+        setAttr "hardwareRenderingGlobals.ssaoRadius" 4;    // Valor por defecto de Maya
+        setAttr "hardwareRenderingGlobals.ssaoFilterRadius" 4;  // Valor por defecto de Maya
+        setAttr "hardwareRenderingGlobals.ssaoSamples" 16;   // Valor por defecto de Maya
+        setAttr "hardwareRenderingGlobals.multiSampleEnable" 0;
+        setAttr "hardwareRenderingGlobals.multiSampleCount" 4;  // Valor por defecto de Maya
+    
+        // Resetear configuraciones del modelEditor
+        modelEditor -e -allObjects (`checkBox -q -value $allObjectsCheckBoxName`) modelPanel4;
+        modelEditor -e -polymeshes (`checkBox -q -value $polymeshesCheckBoxName`) modelPanel4;
+        modelEditor -e -grid (`checkBox -q -value $gridCheckBoxName`) modelPanel4;
+        modelEditor -e -smoothWireframe (`checkBox -q -value $smoothWireframeCheckBoxName`) modelPanel4;
+        modelEditor -e -twoSidedLighting (`checkBox -q -value $twoSidedLightingCheckBoxName`) modelPanel4;
+        modelEditor -e -selectionHiliteDisplay (`checkBox -q -value $selectionHiliteDisplayCheckBoxName`) modelPanel4;
+
+        if (`checkBox -q -value $colorManagementCheckBoxName` == 1 )
+        {
+             modelEditor -e -cmEnabled true modelPanel4;
+        }
+        else
+        {
+            modelEditor -e -cmEnabled false modelPanel4;
+            
+        }
+        
+        if(`checkBox -q -value $displayLightsCheckBoxName` == 0)
+        {
+            modelEditor -e -displayLights "default" modelPanel4;
+        }
+
+        if(`checkBox -q -value $setWireframeOnShadedOptionCheckBoxName` == 1)
+        {
+            setWireframeOnShadedOption on modelPanel4;
+        }
+
+        if(`checkBox -q -value $smoothShadedCheckBoxName` == 1)
+        {
+            modelEditor -e -displayAppearance "smoothShaded" modelPanel4;
+        }
+        else
+        {
+            modelEditor -e -displayAppearance "wireframe" modelPanel4;
+        }   
+
+        modelEditor -e -imagePlane (`checkBox -q -value $imagePlaneCheckBoxName`) modelPanel4;
+        modelEditor -e -shadows (`checkBox -q -value $shadowsCheckBoxName`) modelPanel4;
+
+
+        if(`checkBox -q -value $deleteLightSetCheckBoxName` == 1){
+            deleteSetLight();
+        }
+
+        /*
+        // Resetear configuraciones para otros editores
+        global string $myJwEditor[];
+        if (`size $myJwEditor` > 0) 
+        {
+            modelEditor -e -allObjects true $myJwEditor[0];
+            modelEditor -e -polymeshes true $myJwEditor[0];
+            modelEditor -e -grid true $myJwEditor[0];
+            modelEditor -e -displaySmoothWireframe false $myJwEditor[0];
+            modelEditor -e -twoSidedLighting false $myJwEditor[0];
+            modelEditor -e -displaySmoothWireframe true $myJwEditor[0];
+            modelEditor -e -twoSidedLighting true $myJwEditor[0];
+            modelEditor -e -selectionHiliteDisplay true $myJwEditor[0];
+            modelEditor -e -displayAppearance "wireframe" $myJwEditor[0];
+            modelEditor -e -imagePlane true $myJwEditor[0];
+            modelEditor -e -hardwareShadows true $myJwEditor[0];
+            modelEditor -e -useDefaultMaterial false $myJwEditor[0];
+        }
+        */
+    }
+
+    proc deleteSetLight()
+    {
+        if(`objExists "Santi_Illuminate_SetLight_grp"` == 1)
+        {
+            delete "Santi_Illuminate_SetLight_grp";
+        }
+        else
+        {
+            print("No existe el grupo Santi_Illuminate_SetLight_grp");
+        }
+    }
+    
+    proc resetChecks()
+    {
+        // Verificar si la ventana existe antes de intentar acceder a los checkBoxes
+        if (`window -exists illumiMateUI`)
+        {
+            checkBox -e -value true allObjectsCheckBox;
+            checkBox -e -value true polymeshesCheckBox;
+            checkBox -e -value true gridCheckBox;
+            checkBox -e -value true smoothWireframeCheckBox;
+            checkBox -e -value true twoSidedLightingCheckBox;
+            checkBox -e -value true selectionHiliteDisplayCheckBox;
+            checkBox -e -value true colorManagementCheckBox;
+            checkBox -e -value false displayLightsCheckBox;
+            checkBox -e -value false setWireframeOnShadedOptionCheckBox;
+            checkBox -e -value true smoothShadedCheckBox;
+            checkBox -e -value true imagePlaneCheckBox;
+            checkBox -e -value true shadowsCheckBox;
+            checkBox -e -value true deleteLightSetCheckBox;
+        }
+        else
+        {
+            print("La ventana illumiMateUI no existe. No se pueden resetear los checkBoxes.\n");
+        } 
+    }
+
+    /*proc copyCurrentChecks()
+    {
+        // Verificar si la ventana existe
+        if (`window -exists illumiMateUI`)
+        {
+        // 1. allObjectsCheckBox
+        checkBox -e -value (`modelEditor -q -allObjects modelPanel4`) allObjectsCheckBox;
+        
+        // 2. polymeshesCheckBox
+        checkBox -e -value (`modelEditor -q -polymeshes modelPanel4`) polymeshesCheckBox;
+        
+        // 3. gridCheckBox
+        checkBox -e -value (`modelEditor -q -grid modelPanel4`) gridCheckBox;
+        
+        // 4. smoothWireframeCheckBox
+        checkBox -e -value (`modelEditor -q -smoothWireframe modelPanel4`) smoothWireframeCheckBox;
+        
+        // 5. twoSidedLightingCheckBox
+        checkBox -e -value (`modelEditor -q -twoSidedLighting modelPanel4`) twoSidedLightingCheckBox;
+        
+        // 6. selectionHiliteDisplayCheckBox
+        checkBox -e -value (`modelEditor -q -selectionHiliteDisplay modelPanel4`) selectionHiliteDisplayCheckBox;
+        
+        // 7. colorManagementCheckBox
+        // Nota: Este es un caso especial, ya que cmEnabled es un flag de colorManagementPrefs
+        //checkBox -e -value (`colorManagementPrefs -q -cmEnabled`) colorManagementCheckBox;
+        
+        // 8. displayLightsCheckBox
+        // Nota: displayLights devuelve un string, no un int, por lo que necesitamos una comparación
+        //string $displayLightsValue = `modelEditor -q -displayLights modelPanel4`;
+        //checkBox -e -value (`if ($displayLightsValue == "all") return 1; else return 0;`) displayLightsCheckBox;
+        
+        // 9. setWireframeOnShadedOptionCheckBox
+        // Nota: Este comando no tiene un flag -q, por lo que necesitamos una consulta indirecta
+        //string $wireframeValue = `modelEditor -q -wireframeOnShaded modelPanel4`;
+        //checkBox -e -value (`if ($wireframeValue == "on") return 1; else return 0;`) setWireframeOnShadedOptionCheckBox;
+        
+        // 10. smoothShadedCheckBox
+        // Nota: displayAppearance devuelve un string, necesitamos comparar
+        //string $displayAppearance = `modelEditor -q -displayAppearance modelPanel4`;
+        //checkBox -e -value (`if ($displayAppearance == "smoothShaded") return 1; else return 0;`) smoothShadedCheckBox;
+        
+        // 11. imagePlaneCheckBox
+        //checkBox -e -value (`modelEditor -q -imagePlane modelPanel4`) imagePlaneCheckBox;
+        
+        // 12. shadowsCheckBox
+        checkBox -e -value (`modelEditor -q -shadows modelPanel4`) shadowsCheckBox;
+        
+        // 13. deleteLightSetCheckBox
+        // Este checkbox no tiene un estado que consultar en la escena, es solo para la UI
+        
+        // Mensaje de confirmación
+        confirmDialog -title "Copy Checks" 
+                    -message "Current scene settings have been copied to checkboxes" 
+                    -button "OK" 
+                    -defaultButton "OK";
+       }
+    }*/
+
+    proc copyCurrentChecks()
+    {
+        // Verificar si la ventana existe
+        if (`window -exists illumiMateUI`)
+        {
+            // Crear una variable para cada valor
+            int $allObjectsValue = `modelEditor -q -allObjects modelPanel4`;
+            int $polymeshesValue = `modelEditor -q -polymeshes modelPanel4`;
+            int $gridValue = `modelEditor -q -grid modelPanel4`;
+            int $smoothWireframeValue = `modelEditor -q -smoothWireframe modelPanel4`;
+            int $twoSidedLightingValue = `modelEditor -q -twoSidedLighting modelPanel4`;
+            int $selectionHiliteValue = `modelEditor -q -selectionHiliteDisplay modelPanel4`;
+            
+            // 7. colorManagementCheckBox
+            // Especial: aqui se usa el modelEditor para obtener el valor en vez del colorManagementPrefs
+            int $colorManagementValue = `modelEditor -q -cmEnabled modelPanel4`;
+            
+            // 8. displayLightsCheckBox
+            // Especial: devuelve string, necesitamos comparar con "all" o "selected"
+            int $displayLightsValueInt = 0;
+            string $displayLightsValue = `modelEditor -q -displayLights modelPanel4`;
+            if ($displayLightsValue == "all" || $displayLightsValue == "selected") {
+                $displayLightsValueInt = 1;
+            } else {
+                $displayLightsValueInt = 0;
+            }
+            
+            // 9. setWireframeOnShadedOptionCheckBox
+            // Especial: necesitamos consultar wireframeOnShaded
+            string $wireframeValue = `modelEditor -q -wireframeOnShaded modelPanel4`;
+            int $wireframeValueInt = ($wireframeValue == "on");
+            
+            // 10. smoothShadedCheckBox
+            // Especial: displayAppearance devuelve string, necesitamos comparar con "smoothShaded"
+            int $displayAppearanceInt = 0;
+            string $displayAppearance = `modelEditor -q -displayAppearance modelPanel4`;
+            if ($displayAppearance == "smoothShaded") {
+                $displayAppearanceInt = 1;
+            } else {
+                $displayAppearanceInt = 0;
+            }
+            
+            // 11. imagePlaneCheckBox
+            int $imagePlaneValue = `modelEditor -q -imagePlane modelPanel4`;
+            
+            int $shadowsValue = `modelEditor -q -shadows modelPanel4`;
+            
+            // Asignar los valores a los checkboxes
+            checkBox -e -value $allObjectsValue allObjectsCheckBox;
+            checkBox -e -value $polymeshesValue polymeshesCheckBox;
+            checkBox -e -value $gridValue gridCheckBox;
+            checkBox -e -value $smoothWireframeValue smoothWireframeCheckBox;
+            checkBox -e -value $twoSidedLightingValue twoSidedLightingCheckBox;
+            checkBox -e -value $selectionHiliteValue selectionHiliteDisplayCheckBox;
+            checkBox -e -value $colorManagementValue colorManagementCheckBox;
+            checkBox -e -value $displayLightsValueInt displayLightsCheckBox;
+            checkBox -e -value $wireframeValueInt setWireframeOnShadedOptionCheckBox;
+            checkBox -e -value $displayAppearanceInt smoothShadedCheckBox;
+            checkBox -e -value $imagePlaneValue imagePlaneCheckBox;
+            checkBox -e -value $shadowsValue shadowsCheckBox;
+            
+            // Mensaje en el log
+            print("Current scene settings have been copied to checkboxes\n");
+        }
+        else
+        {
+            print("La ventana illumiMateUI no existe. No se pueden copiar los valores.\n");
+        }
+    }
+
+    illumiMate;
+}
+
+/*
+ Lista de propiedades del viewport modificadas por modelEditor (líneas 108-134):
+
+    - allObjects: false
+    - polymeshes: true
+    - grid: false
+    - smoothWireframe: true
+    - twoSidedLighting: true
+    - selectionHiliteDisplay: false
+    - colorManagement -edit -cmEnabled 0
+    - displayLights: "all"
+    - setWireframeOnShadedOption off
+    - displayAppearance: "smoothShaded"
+    - imagePlane: false
+    - shadows: true
+    - useDefaultMaterial: false
+*/

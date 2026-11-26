@@ -1,0 +1,41 @@
+{
+    float $yBaseV = 0.1;
+    float $yBaseVAlt = $yBaseV * (-1);
+    // Crear el objeto Slider con forma de cuadro
+    string $slider = `curve -d 1 -p -0.5 0.5 0 -p -0.5 -0.5 0 -p 0.5 -0.5 0 -p 0.5 0.5 0 -p -0.5 0.5 0 -k 0 -k 1 -k 2 -k 3 -k 4 -n "Slider"`;
+    // Crear el objeto SliderBase con forma rectangular
+    string $sliderBase = `curve -d 1 -p -1.5 $yBaseV 0 -p -1.5 $yBaseVAlt 0 -p 1.5 $yBaseVAlt 0 -p 1.5 $yBaseV 0 -p -1.5 $yBaseV 0 -k 0 -k 1 -k 2 -k 3 -k 4 -n "SliderBase"`;
+    
+    pickWalk -d down;
+    
+    string $sliderShape[] = `ls -sl`;
+    
+    // Hacer el Slider y el SliderBase objetos seleccionables en la escena
+    parent $slider $sliderBase;
+    select -r $sliderBase;
+    // Agrupar el Slider y el SliderBase en un grupo llamado SliderGroup
+    string $group = `group -n "SliderGroup"`;
+    pickWalk -d down;
+    string $sliderBaseRn[] = `ls -sl`;
+    pickWalk -d down;
+    pickWalk -d right;
+    string $sliderRn[] = `ls -sl`;
+    // Bloquear todos los atributos excepto el translateX del Slider
+    setAttr ($sliderRn[0]+".tx") -lock false;
+    setAttr ($sliderRn[0]+".ty") -lock true;
+    setAttr ($sliderRn[0]+".tz") -lock true;
+    setAttr ($sliderRn[0]+".rx") -lock true;
+    setAttr ($sliderRn[0]+".ry") -lock true;
+    setAttr ($sliderRn[0]+".rz") -lock true;
+    setAttr ($sliderRn[0]+".sx") -lock true;
+    setAttr ($sliderRn[0]+".sy") -lock true;
+    setAttr ($sliderRn[0]+".sz") -lock true;
+    // Obtener los límites del SliderBaseq
+    float $minX = `getAttr ($sliderShape[0] + ".cv[0].xValue")`;
+    float $maxX = `getAttr ($sliderShape[0] + ".cv[2].xValue")`;
+    // Limitar el rango de valores del translateX del Slider con transformLimits
+    transformLimits -tx $minX $maxX -etx 1 0 $sliderRn[0];
+    transformLimits -tx $minX $maxX -etx 1 1 $sliderRn[0];
+}
+
+displayRGBColor -c background 0.631 0.631 0.631 1;

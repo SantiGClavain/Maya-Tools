@@ -1,0 +1,15 @@
+global proc hideVisibleLocalAxes()
+{
+    string $allObjs[] = `ls -type transform`;
+
+    for ($obj in $allObjs)
+    {
+        if (`getAttr ($obj + ".visibility")` && !`getAttr ($obj + ".intermediateObject")`)
+        {
+            if (`objExists ($obj + ".displayLocalAxis")`)
+            {
+                setAttr ($obj + ".displayLocalAxis") 0;
+            }
+        }
+    }
+}

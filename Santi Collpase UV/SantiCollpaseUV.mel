@@ -1,0 +1,16 @@
+/*
+Santi Collpase UV:
+Esta función lo único que hace es colapsar las UVs seleccionadas de un objeto. Básicamente lo que hace es ejecutar "alignUV avgU;" y "alignUV avgV;" una seguida de otra.
+
+Tiene la función repeatLast al final para que se pueda repetir el comando cuando pulsamos la tecla repetir (G)
+*/
+global proc SantiCollapseUV()
+{
+    alignUV avgU;
+    alignUV avgV;    
+}
+
+SantiCollapseUV; 
+repeatLast -ac SantiCollapseUV;
+
+scriptJob -listJobs;

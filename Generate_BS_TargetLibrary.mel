@@ -1,0 +1,29 @@
+/*Generate_BS_TargetLibrary - By Santiago González Clavaín
+Es un Script que lo que hace es generar un duplicado de un objeto que contiene Blendshapes de cada uno de sus targets y los ete dentro de un grupo renombrado.
+
+//PASOS A SEGUIR
+1) Asegurarse que el mesh que contiene los BS no se repita su nombre en ningún nodo
+2) Que el nodo de BS que se quiere hacer librería se llame igual que el Mesh pero terminado en "_BS"
+3) Seleccionar el Objeto y dar a play
+//VIVA EPAÑAAAAA
+*/
+{    
+    string $selection[]  = `ls -sl`;
+    string $targetMesh = $selection[0];
+    CreateEmptyGroup -n ($targetMesh + "_Targets_grp");
+    string $group = `rename ($targetMesh + "_Targets_grp")`;
+    
+
+    string $BShapes = ($targetMesh+"_BS"); 
+    string $bslist[] = `listAttr -k -m ($targetMesh+"_BS")`;
+    
+    for ($i = 1; $i < size($bslist)-1; $i++){ 
+                setAttr ($BShapes+"."+($bslist[$i])) 1;
+                select -r $targetMesh;
+                duplicate -rr;
+                parent ($targetMesh+("1")) $group;
+                rename ($targetMesh+("1")) $bslist[$i];
+                setAttr ($BShapes+"."+($bslist[$i])) 0;
+                }
+                
+}

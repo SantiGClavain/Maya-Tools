@@ -1,0 +1,144 @@
+/*
+Santi Piston Creator 1.0
+Este es un Layout que ejecuta el código para crear el setup base de un piston para RT en escena partiendo de la siguente base:
+
+    1) Seleccionar el Piston_Root y el Piston_End
+    2) Ejectuar el codigo
+
+Esto es solo para caso concreto más básico (root y end del pinston)
+Opcionalmente habría que seleccionar los siguientes elementos:
+
+    3) Piston_End_Object: Es el objeto que va a moverse junto con el piston end
+    4) Piston_End_Parent: Es el objeto en el que va a estar anclado el piston
+    5) Piston_Root_Object: Es el objeto que va a moverse junto con el piston root 
+    6) Piston_Root_Parent: Es el objeto en el que va a estar anclado el piston root
+    
+Sin que sea opcional de momento se creará un elemento aparte que es el PV del root para que vaya patinando por la escena.
+
+Esto creará un grupo llamado Piston_Setup pensado para RT que contendrá lo siguientes subgrupos:
+    a) Piston_Root_grp - Contendrá el setup basico de lo que es la parte auxiliar del cilindro desde su root hasta su end
+    c) Piston_End_Anchor_grp - Contendrá el auxiliar del elemento que quedará anclado en el final del piston (que será un duplicado del Piston_End)
+    b) Constraints_grp - Contendrá todos los Constraits que se detecten fuera del Piston Setup para no complicar la jerarquía del lo que se va a exportar a Unity        
+*/
+
+{
+    //SOLO TESTEO//
+    //Creamos los cubos para poder ejecutar de forma automática el codigo y testearlo//
+    polyCube -w 1 -h 1 -d 1 -sx 1 -sy 1 -sz 1 -ax 0 1 0 -cuv 4 -ch 1 -n "Piston_End_Cube";
+    move -r -os -wd 0 5.166 -2 ;
+    rotate -r -os -fo 13.870662 -12.009421 11.266524;
+    polyCube -w 1 -h 1 -d 1 -sx 1 -sy 1 -sz 1 -ax 0 1 0 -cuv 4 -ch 1 -n "Piston_Root_Cube";
+    rotate -r -os -fo -57.695 -44.486 121.348;
+           
+    //SOLO TESTEO END//
+    //Creamos el grupo del piston a prueba de renombres y jerarquías
+    string $pistonSetupGrpName = "Piston_Setup_grp";
+    select -cl;
+    doGroup 0 1 1;
+    rename $pistonSetupGrpName;
+    string $selSetupGrp[] = `ls -sl`;
+    string $pistonSetupGrp = $selSetupGrp[0];
+    print ("El grupo de Setup del piston es: " + $pistonSetupGrp + "\n");
+    
+    //Estas variables las debemos de tener sí o sí,que son las referencias para definir el Piston_Root y Piston_End. cuando se haga el Layout serán los inputs que ejecute el código 
+    string $pistonEndRef = "Piston_End_Cube";
+    string $pistonRootRef = "Piston_Root_Cube";
+    
+    select -cl;
+    select -add $pistonRootRef;    
+    duplicate;
+    string $pistonRootRefDup = `FirstSelected`;
+    string $pistonRootDupShapes[] = `listRelatives -s $pistonRootRefDup`;
+    select -r $pistonRootDupShapes;
+    delete;
+    string $pistonRoot = `rename $pistonRootRefDup "Piston_Root"`;
+    
+    select -cl;
+    select -add $pistonEndRef;    
+    duplicate;
+    string $pistonEndRefDup = `FirstSelected`;
+    string $pistonEndDupShapes[] = `listRelatives -s $pistonEndRefDup`;
+    select -r $pistonEndDupShapes;
+    delete;
+    string $pistonEnd = `rename $pistonEndRefDup "Piston_End"`;   
+    
+    //Creamos el aimconstraint para que apunte el piston root al piston root
+    select -r $pistonEnd;
+    select -add $pistonRoot;
+    aimConstraint -offset 0 0 0 -weight 1 -aimVector 0 1 0 -upVector 1 0 0 -worldUpType "scene";
+    
+    //añadimos un PV al aimer del root, que e sun duplicado del piston Root desplazado           
+    select -r $pistonRoot;
+    duplicate;
+    string $pistonRootDup = `FirstSelected`;
+    string $pistonPV = `rename $pistonRootDup "Piston_PV"`;
+    move -r -os 0 0 1;
+    pickWalk -d down;
+    delete;
+     
+    
+       
+    proc ParentAndReset (string $selectedObject , string $parentObject)
+    {
+        select -cl;
+        select -add $selectedObject;
+        select -add $parentObject;
+        parent;
+        
+        ResetObject $selectedObject;
+        
+        select -cl;
+        select -add $selectedObject;
+        parent -w;
+                       
+    }
+    
+    proc ResetObject (string $selectedObject)
+    {
+        setAttr ($selectedObject + ".rotateZ") 0;
+        setAttr ($selectedObject + ".translateX") 0;
+        setAttr ($selectedObject + ".translateY") 0;
+        setAttr ($selectedObject + ".translateZ") 0;
+        setAttr ($selectedObject + ".rotateX") 0;
+        setAttr ($selectedObject + ".rotateY") 0; 
+    }
+    
+    proc SetPivotWorldValue ()
+    {
+        string $selectionList[] = `ls -sl`;
+        string $objectPivot = $selectionList[0];
+        select -r $objectPivot;
+        string $objectPivotParentList[] = `pickWalk -d up`;
+        string $objectPivotParent = $objectPivotParentList[0];        
+        float $pos[] = `xform -q -ws -sp $objectPivot`;
+        string $auxLoc[] = `spaceLocator`;
+        move -a $pos[0] $pos[1] $pos[2] $auxLoc[0]; 
+        select -r $objectPivot;
+        select -add $auxLoc;
+        parent;
+        performFreezeTransformations 0;
+        
+        if($objectPivotParent != $objectPivot)
+        {
+            select -r $objectPivot;
+            select -add $objectPivotParent;
+            parent;
+        }
+        else
+        {
+           select -r $objectPivot;
+           parent -w;             
+        }
+        
+        delete $auxLoc;
+                       
+    }
+    
+    proc string FirstSelected ()
+    {
+        string $sel[] = `ls -sl`;
+        string $object = $sel[0];
+        
+        return $object;
+    }       
+}

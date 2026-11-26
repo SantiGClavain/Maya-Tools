@@ -1,0 +1,111 @@
+global proc illumiMate(){
+    if (`window -ex illumiMateUI`)
+        deleteUI illumiMateUI;
+    
+    window -title "illumiMate" -widthHeight 230 60 -menuBar 0 -mxb 0   -mnb 0 illumiMateUI;
+    columnLayout -adjustableColumn true;
+    text -label ""; 
+    rowColumnLayout -nc 4 -cw 1 10 -cw 2 100 -cw 3 10 -cw 4 100;
+    text -label "";  
+    button -label "White" -command "jwSetLight(0);" whiteButton;
+    text -label "";  
+    button -label "Warm" -command "jwSetLight(1);" warmButton;
+    text -label "";  
+    showWindow illumiMateUI;
+    }
+
+
+global proc jwSetLight(int $color){
+    select -cl;
+    if (`objExists "ttLight_grp"` == 1){delete "ttLight_grp";}
+    //create light rig
+    createNode transform -n "keyA";
+    setAttr ".t" -type "double3" 0 -200 0 ;
+    setAttr ".r" -type "double3" -30.5 27 4;
+    setAttr ".s" -type "double3" 1 1 1 ;
+    createNode directionalLight -n "keyAShape" -p "keyA";
+    setAttr -k off ".v";
+    if ($color == 1){setAttr ".cl" -type "float3" 0.94 0.88 0.67 ;}
+    else{setAttr ".cl" -type "float3" 0.94 0.94 0.94 ;}
+    setAttr ".urs" no;
+    setAttr ".dms" yes;
+    setAttr ".fs" 5;
+    setAttr ".dr" 8192;
+
+    select keyA;
+    DuplicateWithTransform;
+    setAttr ".r" -type "double3" -77 -15 256;
+    rename "rimA" ;
+
+    createNode transform -n "topAmb";
+    setAttr ".t" -type "double3" 0 -100 0 ;
+    setAttr ".r" -type "double3" -90 0 0 ;
+    createNode directionalLight -n "topAmbShape" -p "topAmb";
+    setAttr -k off ".v";
+    if ($color == 1){setAttr ".cl" -type "float3" 0.35 0.32 0.25;}
+    else{setAttr ".cl" -type "float3" 0.35 0.35 0.35 ;}
+    setAttr ".urs" no;
+    setAttr ".esp" no;
+
+    createNode transform -n "generalAmb";
+    setAttr ".t" -type "double3" -0.28 -112 2.15;
+    createNode ambientLight -n "generalAmbShape_" -p "generalAmb";
+    setAttr -k off ".v";
+    if ($color == 1){setAttr ".cl" -type "float3" 0.43 0.40 0.48;}
+    else{setAttr ".cl" -type "float3" 0.48 0.48 0.48 ;}
+    setAttr ".urs" no;
+
+    connectAttr -nextAvailable generalAmb.instObjGroups defaultLightSet.dagSetMembers;
+    connectAttr -nextAvailable keyA.instObjGroups defaultLightSet.dagSetMembers;
+    connectAttr -nextAvailable topAmb.instObjGroups defaultLightSet.dagSetMembers;
+
+    select -r keyA topAmb generalAmb rimA;
+    group;
+    xform -ws -piv 0 0 0;
+    rename ttLight_grp;
+    setRendererInModelPanel "vp2Renderer" modelPanel4;
+    //setup viewport
+    setAttr "hardwareRenderingGlobals.ssaoEnable" 1;
+    setAttr "hardwareRenderingGlobals.ssaoAmount" 0.5;
+    setAttr "hardwareRenderingGlobals.ssaoRadius" 8;
+    setAttr "hardwareRenderingGlobals.ssaoFilterRadius" 8;
+    setAttr "hardwareRenderingGlobals.ssaoSamples" 32;
+    setAttr "hardwareRenderingGlobals.multiSampleEnable" 1;
+    setAttr "hardwareRenderingGlobals.multiSampleCount" 16;
+    //colorManagementPrefs -edit -viewTransformName "Raw (sRGB)";
+    string $cmd = "setRendererInModelPanel \"ogsRenderer\" ";
+    eval( $cmd, "modelPanel4" );
+    modelEditor -e -allObjects 0 modelPanel4;
+    modelEditor -e -polymeshes true modelPanel4;
+    modelEditor -e -grid false modelPanel4;
+    modelEditor -e -sdw 1 modelPanel4;
+    modelEditor -e -twoSidedLighting true modelPanel4;
+    modelEditor -e -sel false modelPanel4;
+    colorManagementPrefs -edit -cmEnabled 0;
+    modelEditor -e -dl "all" modelPanel4;
+    setWireframeOnShadedOption off modelPanel4;
+    modelEditor -e -displayAppearance smoothShaded -activeOnly false modelPanel4;
+    modelEditor -e -imagePlane true modelPanel4;
+    modelEditor -e -hos true modelPanel4;
+    modelEditor -e -udm false modelPanel4; //
+    global string $myJwEditor[];
+    if (`size$myJwEditor`>0){
+        string $cmd = "setRendererInModelPanel \"ogsRenderer\" ";
+        eval( $cmd, $myJwEditor );
+        //colorManagementPrefs -edit -viewTransformName "Raw (sRGB)";
+        modelEditor -e -allObjects 0 $myJwEditor[0];
+        modelEditor -e -polymeshes true $myJwEditor[0];
+        modelEditor -e -grid false $myJwEditor[0];
+        modelEditor -e -sdw 1 $myJwEditor[0];
+        modelEditor -e -twoSidedLighting true $myJwEditor[0];
+        modelEditor -e -sel false $myJwEditor[0];
+        modelEditor -e -dl "all" $myJwEditor[0];
+        setWireframeOnShadedOption off $myJwEditor[0];
+        modelEditor -e -displayAppearance smoothShaded -activeOnly false $myJwEditor[0];
+        modelEditor -e -imagePlane true $myJwEditor[0];
+        modelEditor -e -hos true $myJwEditor[0];
+        modelEditor -e -udm false modelPanel4;    //
+        }
+    //colorManagementPrefs -edit -viewTransformName "Raw (sRGB)";
+    }
+illumiMate;

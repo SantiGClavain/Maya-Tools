@@ -1,0 +1,82 @@
+{   
+    string $windowName = "Santi_Poly_N_Selector";   
+        if (`window -exists $windowName`)        //INIT WINDOW SINGLETON
+        {
+            deleteUI $windowName;  
+        }                                         //END WINDOW SINGLETON
+        window -t "Santi Poly N Selector" $windowName;
+        
+        float $sourceColor[] = {0.1, 0.5, 0.1};
+        float $targetColor[] = {0.75, 0, 0}; 
+        float $assignSourceToTarget[] = {0.123, 0.345, 0.9};                       
+        int $wWidth = 250 ;
+        int $wHeight = 100 ;
+        
+        global int $santiNLoop;
+        global int $santiNRing;
+        
+        string $uFormLayout = `formLayout -nd 100 "uFormLayout"`;
+        
+        //U ELEMENTS
+        string $uLabel = `text "N Loop"`;
+        string $uIntField = `intField`;
+        string $uButton = `button -l "Select Edge Loop"`;
+                
+        
+        //V ELEMENTS
+        string $vLabel = `text "N Ring"`;
+        string $vIntField = `intField`;
+        string $vButton = `button -l "Select Edge Ring"`;
+                
+        formLayout -edit
+                -af $uLabel "left" 30
+                -af $uLabel "top" 15
+                -af $uIntField "top" 12
+                -ac $uIntField "left" 10 $uLabel
+                -af $uButton "left" 20
+                -ac $uButton "top" 10 $uLabel
+                -af $vLabel "right" 70
+                -af $vLabel "top" 15
+                -af $vIntField "top" 12
+                -ac $vIntField "left" 10 $vLabel
+                -af $vButton "right" 20
+                -ac $vButton "top" 10 $vLabel
+                                
+                $uFormLayout;
+
+        button -e -c ("SetEdgeLoop " + $uIntField) $uButton;
+        button -e -c ("SetEdgeRings " + $vIntField) $vButton;
+        
+        showWindow $windowName;
+        window -e -wh $wWidth $wHeight $windowName;
+        
+        
+        
+        proc SetEdgeLoop (string $uIntFieldName){
+            int $uIntValue = `intField -q -v $uIntFieldName`;
+            int $nLoop = $uIntValue+1;
+            $santiNLoop = $nLoop;  
+            SelectEdgeLoop();
+        }
+        
+        proc SelectEdgeLoop (){
+            polySelectEdgesEveryN "edgeLoop" $santiNLoop;
+            repeatLast -ac SelectEdgeLoop;
+
+        }
+        
+        	 
+        proc SetEdgeRings (string $vIntFieldName){
+            int $vIntValue = `intField -q -v $vIntFieldName`;
+            int $nRing = $vIntValue+1; 
+            $santiNRing = $nRing;
+            SelectEdgeRing;
+
+        }
+        
+        proc SelectEdgeRing (){
+            polySelectEdgesEveryN "edgeRing" $santiNRing;
+            repeatLast -ac SelectEdgeRing;
+
+        }	 
+}

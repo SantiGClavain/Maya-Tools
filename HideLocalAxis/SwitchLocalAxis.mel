@@ -1,0 +1,28 @@
+/*
+Switch local Axis in selection by Santiago Gonz�lez Clava�n:
+1) Select hierarchy
+2) Run Script
+3) If any selected object has local axes on, hide them all.
+   Otherwise, show them all.
+*/
+{
+    string $select[] = `ls -sl -long`;
+    int $showAxes = 1;
+
+    // Primero comprobamos el estado de toda la seleccion.
+    for ($i = 0; $i < size($select); $i++) {
+        if (`attributeQuery -node $select[$i] -exists "displayLocalAxis"`) {
+            if (`getAttr ($select[$i] + ".displayLocalAxis")` == 1) {
+                $showAxes = 0;
+                break;
+            }
+        }
+    }
+
+    // Aplicamos el mismo estado a todos los objetos compatibles.
+    for ($i = 0; $i < size($select); $i++) {
+        if (`attributeQuery -node $select[$i] -exists "displayLocalAxis"`) {
+            setAttr ($select[$i] + ".displayLocalAxis") $showAxes;
+        }
+    }
+}

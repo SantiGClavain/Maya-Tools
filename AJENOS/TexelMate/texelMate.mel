@@ -1,0 +1,28 @@
+/*--------------------------------------------------------------------------
+## ScriptName : texelMate
+## Contents   : Match Texel Density without lose UV layout
+## Author     : Joe Wu
+## URL        : https://www.youtube.com/@Im3dJoe
+## Since      : 2024/01
+## Version    : 1.0  First version for public test
+## Install    : copy and paste script into a Mel tab in maya script editor then Run
+##--------------------------------------------------------------------------
+*/
+{
+    proc texelMate(){
+        string $UVs[] = `filterExpand  -sm 35`;
+        if (`size$UVs`<1){
+            ConvertSelectionToUVs;
+            }
+            SelectUVShell;
+            float $UVDenCheck = `floatField -q -v uvTkTexelDensityField`;
+            uvTkDoGetTexelDensity;
+            float $UVDenCheckNew= `floatField -q -v uvTkTexelDensityField`;
+            float $setScale = $UVDenCheck/$UVDenCheckNew;
+            float $UV[]=`polyEvaluate -bc2`;
+            float $centerU = ($UV[1]+$UV[0])/2;
+            float $centerV = ($UV[3]+$UV[2])/2;
+            polyEditUV -pu $UV[0] -pv $UV[2] -su $setScale -sv $setScale;
+        }
+    texelMate();
+}

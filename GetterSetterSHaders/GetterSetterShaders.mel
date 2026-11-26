@@ -1,0 +1,83 @@
+//SANTI GET SET SHADERS//
+{    
+
+  	string $windowName = "Santi_GetSet_Shaders_Tool";
+	if (`window -exists $windowName`)        //init Singleton
+	{
+	  deleteUI $windowName;  
+	}                                         //end Singleton
+	window -t "Santi_GetSet_Shaders_Tool V1" -wh 300 200 $windowName;
+	
+	rowLayout -nc 2 "GetterShadersObjectsColumnL";
+	    columnLayout;
+	        text "GETTER SHADERS";
+    	    rowLayout -nc 2 "GetterShadersColumnL";
+	            columnLayout -cal "center";
+	                button -label "Get Shaders from Object" "GetShaderObjectBut";
+	            setParent..;
+    	        columnLayout -adj true -cal "left" "GetterObjectsColumnL";
+	                checkBoxGrp -adj 1 -label "ADD" "CheckboxListShader";
+	                text -label "SHADERS LIST";
+	                textScrollList "ShaderListTextFieldGrp";
+	                rowColumnLayout -cs 2 10 -rs 1 5 -nc 2 "ShadersListClearCreateSetRowL";
+         
+	                        button -label "Clear" "ClearShaderListBut";
+    	                    button -label "Create Set" "CreateSetShaderListBut";          
+    	                    button -label "Add" "AddShaderListBut";
+	                        button -label "Delete" "DeleteShaderListBut";
+
+	                setParent;
+    	        setParent..;
+	        setParent..;
+	    setParent..;
+	
+	    columnLayout;
+	        text "GETTER OBJECTS";
+    	    rowLayout -nc 2 -rat 1 "top" 5 -rat 2 "top" 5 "GetterShadersColumnL";
+	            columnLayout -cal "center";
+	                button -label "Get Shaders from Object" "GetShaderObjectBut";
+	            setParent..;
+    	        //columnLayout -cal "left" "GetterObjectsColumnL";
+    	        columnLayout -cal "center" "GetterObjectsColumnL";
+	                checkBoxGrp -label "Add" -cl2 "left" "left" "CheckboxListShader";
+	                text -label "SHADERS LIST";
+	                textFieldGrp "ShaderListTextFieldGrp";
+	                rowLayout -nc 2 "ShadersListClearCreateSetRowL";
+    	                columnLayout;            
+	                        button -label "Clear" "ClearShaderListBut";
+    	                    button -label "Create Set" "CreateSetShaderListBut";
+    	                setParent..;
+                        columnLayout;            
+    	                    button -label "Add" "AddShaderListBut";
+	                        button -label "Delete" "DeleteShaderListBut";
+	                    setParent..;
+	                setParent;
+    	        setParent..;
+	        setParent..;
+	    setParent..;
+	    
+	setParent..;    
+	
+	int $wWidth = 800 ;
+    int $wHeight = 300 ;
+    
+    
+	showWindow $windowName;
+	window -e -wh $wWidth $wHeight $windowName;	 
+
+}
+
+/*
+hyperShade -objects "";
+
+hyperShade -smn "";
+
+{
+ string $listSel[] =  `ls -sl`;   
+ for($element in $lisSel)
+ {
+     
+ }
+ */
+ 
+

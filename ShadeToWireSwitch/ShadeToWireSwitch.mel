@@ -1,0 +1,40 @@
+{
+  string $selection[] = `ls -sl`;
+  int $sizeSel = `size($selection)`;
+  
+  for( $i = 0; $i < $sizeSel; $i++)
+  {      
+    string $shapesSel[] = `listRelatives -shapes $selection[$i]`;
+    int $sizeShapes = `size($shapesSel)`;
+          
+      for ($a = 0; $a < $sizeShapes; $a++)
+      {
+            int $overrideVal = `getAttr($shapesSel[$a] + ".overrideEnabled")`;
+            int $shadingVal = `getAttr($shapesSel[$a] + ".overrideShading")`;
+      
+            if($overrideVal == 0)
+            {
+                setAttr ($shapesSel[$a] + ".overrideEnabled") 1; 
+                if($shadingVal == 1)
+                {
+                    setAttr ($shapesSel[$a] + ".overrideShading") 0;
+                }
+                
+                if(`getAttr($selection[$i] + ".overrideEnabled")` == 1)
+                {
+                    setAttr ($selection[$i]  + ".overrideEnabled") 0; 
+                }  
+        
+            }
+            else
+            {
+                setAttr ($shapesSel[$a] + ".overrideEnabled") 0;
+                if($shadingVal == 0)
+                {
+                    setAttr ($shapesSel[$a] + ".overrideShading") 1;
+                } 
+                    
+            } 
+    }     
+  }   
+}

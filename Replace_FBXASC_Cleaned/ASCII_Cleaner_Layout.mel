@@ -1,0 +1,28 @@
+//Santi FBXASCII Cleaner Layout
+/*
+Para que funcione los comandos de este Layout hay que tener el archivo ReplaceFBXASC.py copiado en la ruta de scripts de maya (más o menos C:\Users\USER\Documentos\maya\scripts)
+Una vez hecho esto se ejectuta este Layout y listo
+Función de los botones:
+    - Clean Selected: Renombra el objeto seleccionado de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+    - Clean Selected Hierarchy: Renombra el objeto seleccionado y sus hijos de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+    - Clean All: Renombra los objetos que hay en escena de forma que quita toda la nomenclatura FBXASCII y la sustituye por una barra baja
+*/
+//Santi FBXASCII Cleaner Layout
+
+{
+    python("import ReplaceFBXASC as rf");
+	string $windowName = "ASCII_Cleaner";
+	if (`window -exists $windowName`)    //init Singleton
+	{
+	  deleteUI $windowName;  
+	}         //end Singleton
+	window -t "Santi ASCII Cleaner" -wh 300 200 $windowName;
+	
+	columnLayout -cal "center" -mar 25 -rs 20;			
+		button -label "Clean Seleted" -w 200 -h 20 -bgc 0 0.5 0 -c ("python(\"rf.CleanFBXASC()\")"); // create a button
+        button -label "Clean Seleted Hierarchy" -w 200 -h 20 -bgc 0 0.5 0.5 -c ("python(\"rf.CleanHierarchy()\")"); // create a button
+        button -label "Clean All" -w 200 -h 20 -bgc 0.5 0 0 -c ("python(\"rf.CleanAll()\")"); // create a button
+
+	showWindow $windowName;
+	window -e -wh 250 150 $windowName;
+}

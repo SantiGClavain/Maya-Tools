@@ -1,0 +1,90 @@
+{
+    string $sel[] = `ls -sl -fl`;
+    string $originalMesh = $sel[0];
+    if (`size $sel` != 1)
+    {
+      print ("Error: Only can be Flatten UVs to one object selected"); //Mirar para el caso de que contenga una jerarquía.
+
+    }
+    else if (`size $sel` == 1)
+    {
+        select -r $originalMesh;
+        duplicate -n ($originalMesh + "_Flattened");
+        string $flattenedSel[] = `ls -sl`;
+        string $flattenedMesh = $flattenedSel[0];
+        polySoftEdge -a 0 -ch 1 $flattenedMesh;
+        FreezeTransformations;
+        DeleteHistory;
+        PolySelectConvert 4;
+        polySelectBorderShell 1;
+        SplitVertex;
+        
+        DeleteHistory;
+        
+        select -r $flattenedMesh;
+        duplicate -n ($originalMesh + "_UVMode");
+        
+        string $blendShapeModelSel[] = `ls -sl`;
+        string $blendShapeModel = $blendShapeModelSel[0];
+        
+        int $VtxNum[] = `polyEvaluate -v`;
+        for ($A=0;$A<$VtxNum[0];$A++){
+            string $VTXname = $blendShapeModel + ".vtx[" + $A + "]" ;
+            float $UVnum[] = `polyEvaluate -bc2 $VTXname`;
+            move ($UVnum[0]) 0 (-$UVnum[2]) $VTXname;
+            }
+        select -r $blendShapeModel;
+        CenterPivot $blendShapeModel;        
+    
+        select -r $blendShapeModel;
+        FreezeTransformations;
+        string $FlattenBlendShape[] = `blendShape $blendShapeModel $flattenedMesh`;  //$BlandName
+        string $FlattenBlendShapeName = $FlattenBlendShape[0];
+        addAttr -ln FlattenModel -at double  -min 0 -max 1 -dv 0 ("|" + $flattenedMesh);
+        setAttr -e -keyable true ("|" + $flattenedMesh + ".FlattenModel");
+       // expression -s ($BlandName[0] + "." + $blendShapeModel + " = " + $flattenedMesh + ".FlattenModel")  -o pCube1_BlendShape1 -ae 1 -uc all ;
+        
+        select -r $originalMesh;
+        ConvertSelectionToUVs;
+        string $tShells[] = `texGetShells`;   
+        select -cl;
+        for ($element in $tShells)
+        {
+            string $cmd = ("select " + $element);
+            eval $cmd;
+            ConvertSelectionToContainedFaces;  
+            string $shellFace[]=`ls -sl -fl`;
+            string $flattenUVFace[];
+            clear $flattenUVFace;
+            for ($s in $shellFace)
+                {
+                    string $tempShellName = `substitute $originalMesh $s $flattenedMesh`;                   
+                    $flattenUVFace[size($flattenUVFace)] =$tempShellName;
+                    select -cl;
+                }
+            select $flattenUVFace;
+    				polyMergeVertex  -d 0.001 -am 1; //Aqui une los edges en el duplicado del modelo 3D ya que en anteriomente el duplicado tiene todos los Edges desconectados. Los Edges los une a través de los vertex de las caras seleccionadas
+    				select $flattenUVFace;
+    				polyMergeUV -d 0.001; //Aqui une los edges del UVShell solo une aquellos elementos que sean coplanarios, los que estén separados los descarta
+        }
+     //Set Driven Key
+     string $flattenedMeshDriver = ($flattenedMesh + "." + "FlattenModel");
+     string $flattenedMeshDriven = ($FlattenBlendShapeName + "." + $blendShapeModel);
+     //setDrivenKeyframe -currentDriver ($flattenedMesh + "." + "FlattenModel") ($FlattenBlendShapeName + "." + $blendShapeModel);
+     setDrivenKeyframe -currentDriver $flattenedMeshDriver $flattenedMeshDriven;
+     setAttr $flattenedMeshDriver 1;
+     setAttr $flattenedMeshDriven 1;
+     setDrivenKeyframe -currentDriver $flattenedMeshDriver $flattenedMeshDriven;
+     setAttr $flattenedMeshDriver 0;
+     selectKey -clear ; //deseleccionamos cualquier key de forma preventiva
+     selectKey -add -k -f 0 -f 1 ($FlattenBlendShapeName + "_" + $blendShapeModel);
+     keyTangent -itt linear -ott linear;               
+     //Set Drive Key End   
+        
+     //Fase de limpieza   
+     delete $blendShapeModel;     
+     select -r $flattenedMesh;
+     //Fase de limpieza End
+     
+    }
+}

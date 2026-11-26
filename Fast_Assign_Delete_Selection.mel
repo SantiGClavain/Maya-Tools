@@ -1,0 +1,47 @@
+global proc CheckDeleteSet ()
+{
+    if( `objExists Delete_Set` == 0 ) {
+    $createDeleteSet = `sets -name "Delete_Set"`;
+    }
+    else{
+        print ("Delete_Set ya existe");
+    }
+}
+
+global proc CheckDeleteSG(){
+    if( `objExists Delete_mat_SG` == 0 ) {
+    $DeleteShader = `shadingNode -asShader lambert -n "Delete_mat"`;
+    setAttr ($DeleteShader + ".color") -type double3 1 0 0 ;
+    sets -renderable true -noSurfaceShader true -empty -name ($DeleteShader+"_SG");
+    connectAttr -f ($DeleteShader + ".outColor") ($DeleteShader+"_SG.surfaceShader");    
+    } 
+    else{
+        print "Delete_SG existe";
+    }
+}
+
+global proc CheckDeleteLayer ()
+{
+    if( `objExists Delete_Layer` == 0 ) {
+    createDisplayLayer -name "Delete_Layer" -number 1 -empty;
+    setAttr Delete_Layer.displayType 0; setAttr Delete_Layer.color 13; setAttr Delete_Layer.overrideColorRGB 0 0 0; setAttr Delete_Layer.overrideRGBColors 0; 
+    }
+    else{
+        print ("Delete_Layer ya existe");
+    }
+}
+
+/*Primero ejecutamos los comprobadores conforme ya existe 
+Delete_Set y el Delete_mat con su Delete_mat_SG*/
+
+CheckDeleteSet();
+CheckDeleteSG();
+CheckDeleteLayer();
+
+/*Ahora asignamos lo que tenemos seleccionado al set y al material y el Layer*/
+
+sets -add Delete_Set;
+sets -forceElement Delete_mat_SG;
+editDisplayLayerMembers -noRecurse Delete_Layer `ls -sl`;
+
+

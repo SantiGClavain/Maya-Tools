@@ -1,0 +1,146 @@
+/*
+Santi HeadLight Camera mode 1.0
+Sirviendo como referencia el util modo Headlight de las camaras de XSI. Este es un script que lo que genera es una luz puntual sobre la cámara 
+y con opciones de visualización para ocultar dicha luz en el resto de panels, solo se verá a través de la cámara seleccionada.
+
+También se buscará que la camara seleccionada esté en perspectiva porque no tiene sentido que sea ortográfica.
+
+Los pasos a seguir son:
+1) Crear una luz sobre la camara que sea puntual
+2) Colocar la luz sobre la camara
+3) poner en el panel de la camara el light mode
+4) Unhide la camara (por defecto estan ocultas) y descativar solo su object display en el atribute editor
+5) En el menú Display>Per Camera Visibility ejecutar el comando Exclusive to camera (el panl debe estar en activo y la luz seleccionada)
+*/
+
+{   
+    string $activePanel = `getPanel -wf`;       
+//    string $activePanel = `getActiveModelPanel`;   
+    if ( "modelPanel" != `getPanel -to $activePanel` )
+    {
+        print ("Error: Current Active Panel is not Model Type \n");
+    }
+    else
+    {
+        string $activePanelDisplayLights = `modelEditor -q -dl $activePanel`;
+        postModelEditorSelectCamera $activePanel $activePanel 0;
+        string $selCamera[] = `ls -sl`;
+        string $camera = $selCamera[0];
+        
+        select -r $camera;
+        string $childrenList[] = `listRelatives -ad -f -type "transform"`;
+        int $i = 0;
+        int $isHeadLight = 0;
+        for ($i = 0; $i < size($childrenList); $i++)
+        {
+            string $buffer[];
+            $buffer =  stringToStringArray ($childrenList[$i], "|");
+            $size = `size $buffer`;
+            string $childName = $buffer[$size-1];
+            if($childName == "HeadLight")
+            {
+                $isHeadLight = 1;
+            }       
+        }            
+        
+        if($isHeadLight == 0)
+        {
+            CreateHeadLight ($camera);
+            modelEditor -edit -dl "all" $activePanel;
+        }
+        else
+        {
+           SwitchActiveModelPanelLights; 
+        }
+        
+       int $isDefaultMaterialActive = `modelEditor -q -useDefaultMaterial $activePanel`;  //Esto es para activar el defaultmaterial mode, es un detalle para el headlight que lo haga por defecto
+       if($isDefaultMaterialActive == 0)
+       {
+            SwitchDefaultMaterialMode $activePanel;
+       }
+                
+    }
+                                     
+    proc string getActiveModelPanel()
+    {
+      string $activeModelPanel = "";
+    
+      // First get the panel that currently has focus
+      string $panel = `getPanel -wf`;
+    
+      // Compare the panel's type to confirm it is a "modelPanel"
+      if ( "modelPanel" == `getPanel -to $panel` )
+      {
+        $activeModelPanel = $panel;
+      }
+    
+      return $activeModelPanel;
+    }
+    
+    proc SwitchActiveModelPanelLights ()
+    {
+        string $currentPanel = `getPanel -withFocus`;   
+        string $panelType = `getPanel -to $currentPanel`;  
+        if ($panelType ==  "modelPanel") 
+        {    
+            string $lightMode = `modelEditor -q -dl $currentPanel`;
+            if($lightMode == "default")
+            {
+                modelEditor -edit -dl "all" $currentPanel;
+            }
+            else if($lightMode == "all")
+            {
+                modelEditor -edit -dl "default" $currentPanel;
+            }
+        }         
+    }
+    
+    proc CreateHeadLight (string $cameraName)
+    {
+        defaultPointLight(3, 1,1,1, 0, 0, 0,0,0, 1);                         
+        select -add $cameraName;
+        parent;
+        string $sel[] = `ls -sl`;
+        string $selHeadLight = $sel[0];
+        rename $selHeadLight "HeadLight";
+        
+        string $headLightSel[] = `ls -sl`;
+        string $headLight = $headLightSel[0];
+                                
+        //unhide camera and deactivate objectdisplay        
+        select -r $cameraName;
+        showHidden -a;
+        pickWalk -d down;
+        string $selObjectPickDown[] = `pickWalk -d down`;
+        string $selObjectShape = $selObjectPickDown[0];
+        setAttr (".visibility") 0;     
+        //
+        
+        //Parent Light to Camera and Reset 
+        setAttr ($headLight + ".rotateZ") 0;
+        setAttr ($headLight + ".translateX") 0;
+        setAttr ($headLight + ".translateY") 0;
+        setAttr ($headLight + ".translateZ") 0;
+        setAttr ($headLight + ".rotateX") 0;
+        setAttr ($headLight + ".rotateY") 0;    
+        //
+        
+        select -r $headLight ;
+        perCameraVisibility -c $cameraName -exclusive $headLight;  
+    }
+         
+    proc SwitchDefaultMaterialMode (string $activePanelName)
+    {    
+       int $isDefaultMaterial = `modelEditor -q -useDefaultMaterial $activePanelName`;
+       if($isDefaultMaterial == 1)
+       {
+            modelEditor -e -useDefaultMaterial 0 $activePanelName;
+       }
+       else
+       {
+           modelEditor -e -useDefaultMaterial 1 $activePanelName;
+       }
+           
+    }
+        
+}

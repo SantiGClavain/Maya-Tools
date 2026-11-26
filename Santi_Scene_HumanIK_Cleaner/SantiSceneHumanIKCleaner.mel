@@ -1,0 +1,18 @@
+/*
+Santi Human IK Scene Cleaner V1
+*/
+{
+        string $hikCharList[] = `hikGetSceneCharacters`;
+
+        for ($hikCharName in $hikCharList)
+        {
+            optionMenuGrp -e -v $hikCharName hikCharacterList;
+            hikUpdateCurrentCharacterFromUI();
+            hikGetCurrentCharacter;
+            int $isValid = `hikIsCharacterizationInValidOrWarningState`;
+            if($isValid == 0)
+            {
+                deleteCharacter($hikCharName);
+            }
+        }
+}

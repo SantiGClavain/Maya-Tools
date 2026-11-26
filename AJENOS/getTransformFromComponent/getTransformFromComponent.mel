@@ -1,0 +1,69 @@
+{
+global proc string[] getTransform(string $inShape[]) {
+     string $transform[];
+     for ($node in $inShape) {
+       if ( "transform" != `nodeType $node` ) {
+         // If given node is already a transform, just pass on through
+         string $parents[] = `listRelatives -fullPath -parent $node`;
+         appendStringArray($transform, $parents, size($parents));
+          }
+        }
+return $transform;
+}
+
+global proc string[] getTransformsFromComponent(){
+     string $outShapes[] = `ls -selection -objectsOnly`;
+      print $outShapes;
+     string $transformsReturned[] = `getTransform($outShapes)`;
+     print $transformsReturned;
+     select -r $transformsReturned;
+     return $transformsReturned;
+
+}
+
+getTransformsFromComponent;
+}
+
+{
+global proc string[] filterTransform(string $inShape[]) 
+{
+     string $transform[];
+     for ($node in $inShape) 
+     {
+        if ( "transform" != `nodeType $node` ) 
+        {
+        // If given node is already a transform, just pass on through
+            string $parents[] = `listRelatives -fullPath -parent $node`;
+            appendStringArray($transform, $parents, size($parents));
+        }
+        else if( "transform" == `nodeType $node`) 
+        {
+            int $transformSize = size($transform);
+            $transform[$transformSize] = $node;
+        }
+    }
+    return $transform;
+}
+
+global proc getTransformFromSelected() 
+{
+     string $selection[] = `ls -sl`;
+     string $transform[];
+     for ($node in $selection) 
+     {
+        if ( "transform" != `nodeType $node` ) 
+        {
+        // If given node is already a transform, just pass on through
+            string $parents[] = `listRelatives -fullPath -parent $node`;
+            appendStringArray($transform, $parents, size($parents));
+        }
+        else if( "transform" == `nodeType $node`) 
+        {
+            int $transformSize = size($transform);
+            $transform[$transformSize] = $node;
+        }
+    }
+    select -r $transform;
+}
+}
+

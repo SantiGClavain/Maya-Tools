@@ -1,0 +1,675 @@
+{    
+	string $windowName = "SantiagoBShapeTool";
+	if (`window -exists $windowName`) deleteUI $windowName;
+	window -t "Santiago BShape Tool TAB" $windowName;
+	    string $form = `formLayout`;
+	    string $tabs = `tabLayout -imw 5 -imh 5`;
+	    string $child1 = `columnLayout`;
+    		columnLayout -cal "center";
+            text -l "";
+            
+            string $sourceMesh = `textFieldGrp -l "Source Mesh" -text "El nombre del modelo con los BShapes..."`;
+            string $sourceUV = `textFieldGrp -l "Source UV Set" -text "El UV set del Source Mesh..."`;
+            string $sourceBS = `textFieldGrp -l "Source Shape Node" -text "El nodo con los BShapes..."`;	
+            		
+    			text -l "";
+    			rowLayout -nc 1 -ct1 "left" -co1 150;
+    			    button -l "Get Source ELements" -c ("AddSourceObject " + $sourceMesh + " " + $sourceUV + " " + $sourceBS);
+    			setParent..;
+    			text -l "";         
+    		setParent..;
+    		rowLayout		-nc 3
+                        -cw3 150 150 150
+                        -ct3 "left" "left" "left";
+                         
+        		 button -l "Add Source Mesh" -c ("AddObject " + $sourceMesh);
+        		 button -l "Get Source UV Node" -c ("GetUV " + $sourceUV);
+                 button -l "Get Source Blend Shape" -c ("GetBlendShape " + $sourceBS);
+             setParent..;
+             text -l "";
+                      
+    		columnLayout -cal "center";
+    			text -l "";
+                string $targetMesh = `textFieldGrp -l "Target Mesh" -text "El modelo a transferir los BShapes..."`;
+                string $targetUVSet = `textFieldGrp -l "Target Body UV Set" -text "El UV Set del Target Mesh..."`;
+    			text -l "";
+                rowLayout -nc 1 -ct1 "left" -co1 150;
+                    button -l "Get Target ELements" -c ("AddTargetObject " + $targetMesh + " " + $targetUVSet);
+                setParent..;
+            text -l "";
+            setParent..;
+            rowLayout -nc 3
+                      -cw3 75 150 150
+                      -co3 0 30 20;
+                text "";
+                button -l "Add Target Mesh" -c ("AddObject " + $targetMesh);
+                button -l "Get Target UV Node" -c ("GetUV " + $targetUVSet);
+            setParent..;
+    			text -l "";
+    		
+    		columnLayout;
+    		    text "\n";
+    
+    		    string $finalMeshName = `textFieldGrp -l "Final Mesh Name" -text "El nombre del Mesh final que se genera"`;
+    		    string $finalBSName = `textFieldGrp -l "Final BS Node Name" -text "Nombre del BlendShape que se genera"`;
+    
+    		setParent..;
+    		
+    		columnLayout -co "both" 150;
+    		string $deleteTargetCheck = `checkBox -label "Delete Target Mesh at End"`;
+    		setParent..;
+    			
+    		rowColumnLayout -nr 2 -co 1 "left" 120;
+    		    text "\n";
+    		    button -l "TRANSFER BLEND SHAPES" -bgc 0 0.5 0 -rs true -h 45 -c ("CheckElements " + $sourceMesh + " " + $sourceUV + " " + $sourceBS + " " + $targetMesh + " " + $targetUVSet + " " + $finalBSName + " " + $finalMeshName + " " + $deleteTargetCheck);
+    		    text "\n";
+    		setParent..;
+    	setParent..;
+    	
+    	string $child2 = `columnLayout -cat "left" 0`;
+        	columnLayout -cat "left" 0;
+        	    string $facialBS = `textFieldGrp -l "Facial Shape Node" -text "Asigna el mesh con el facial BS" facialBS`;
+        	setParent..;
+        	columnLayout -cat "left" 120;     	
+        	    rowLayout -nc 2;
+        	    button -l "Set Mesh with Facial BS" -c ("AddObject facialBS");
+        	    button -l "Get BS List" -c ("GetBlendShapeList facialBS bsScrollList");
+        	    setParent..;
+        	    text "\n";
+        	setParent..;
+        	
+        	
+        string $bsFormLayout = `formLayout -numberOfDivisions 100 "BSListLayout"`;
+        string $bsText = `text -l "Blend Shapes List"`;
+        string $bsScrollList = `textScrollList bsScrollList`;
+        string $bsGetBSButton = `button -l "Assign Facial BS" -c ("AssignFacialBS bsScrollList bsFacialNodeField") getBSFacialButton`;
+        string $bsFacialNodeField = `textFieldGrp bsFacialNodeField`;
+        string $bsAssignTextLabel = `text -l "Blend Shape Assigned" -al "left"`;
+   
+        formLayout -e
+            -attachForm $bsText "top" 5
+            -attachForm $bsText "left" 5
+            -attachControl $bsText "right" 1 $bsScrollList
+               
+            -attachForm $bsScrollList "top" 5
+            -attachPosition $bsScrollList "left" 0 30
+            -attachForm $bsScrollList "right" 50
+            -attachForm $bsScrollList "bottom" 60
+               
+            -attachControl $bsGetBSButton "top" 1 $bsScrollList
+            -attachPosition $bsGetBSButton "left" 0 30
+               
+            -attachControl $bsFacialNodeField "right" 0 $bsScrollList
+            -attachControl $bsFacialNodeField "top" 10 $bsGetBSButton
+            -attachPosition $bsFacialNodeField "left" 0 30
+                
+            -attachForm $bsAssignTextLabel "top" 5
+            -attachForm $bsAssignTextLabel "left" 5
+            -attachControl $bsAssignTextLabel "right" 1 $bsFacialNodeField
+            -attachControl $bsAssignTextLabel "top" 10 $bsGetBSButton               
+               
+            $bsFormLayout;
+        
+       
+        setParent..;   
+
+        columnLayout ;
+            text "\n";
+            string $facialHookup = `textFieldGrp -l "Facial Hookup" -text "El nodo del Facial Setup" facialHookup`;        	
+            columnLayout -cat "left" 120;     	
+                rowLayout -nc 2;
+                button -l "Import New Facial Controls" -c ("ImportFacial");
+                button -l "Set Hookup" -c ("AddObject facialHookup");
+            setParent..;
+        setParent..; 
+        
+        columnLayout -co "left" 150;
+            text "\n";
+            button -l "SET CONTROLS" -bgc 0 0 0.5 -h 45 -w 150 -c ("CheckFacialElements bsFacialNodeField facialHookup" );
+            text "\n";
+        setParent..;
+               
+        setParent..;
+    	
+    	
+        tabLayout -e -tabLabel $child1 "Transfer Shapes" -tabLabel $child2 "Facial Setup"  $tabs;
+    		
+		    
+    window -e -wh 450 520 $windowName;
+    showWindow $windowName;	
+	
+///////FUNCIONES//////////	
+/*FUNCIONES*/
+///////FUNCIONES//////////	
+    proc ImportFacial ()
+    {   
+        string $prefPath = `internalVar -uad`;
+        string $facialPath = $prefPath + "SantiToolsma/Mixamo_Facial_Setup.ma";        
+        if(`filetest -f $facialPath` == true)
+        {
+            file -f -op "v=0" -typ "mayaAscii" -i $facialPath;   
+        }
+        else
+        {
+            print "ERROR: No SantiToolsma folder and-or Mixamo_Facial_Setup.ma file in maya application folder";            
+        }
+        
+        
+        string $assembledItems[] = `ls -as`;
+        int $characterIndex = size($assembledItems)-1;
+        string $character = $assembledItems[$characterIndex];
+        select -r $character;
+        pickWalk -d down;
+        pickWalk -d down;
+        pickWalk -d right;
+        pickWalk -d right;
+        string $importedFacialHookup[] = `ls -sl`;
+        
+        textFieldGrp -e -tx $importedFacialHookup[0] facialHookup;
+        
+        select -cl;
+    }
+    	
+    global proc DoPrint (string $object)
+    {
+        string $text = `textFieldGrp -q -tx $object`;
+        print $text;	 
+        select -r $text; 
+    }
+	
+	global proc ParentTrashGroup ()
+	{
+        string $selection[] = `ls -sl`;
+        string $trashGroup = "Transfer_BlendShapes_Trash_grp"; 
+        string $obj;
+        
+        for($obj in $selection)
+        {
+            parent $obj $trashGroup;     
+        }  
+	}
+	
+	global proc CheckChecker( string $checker)
+	{	   
+	     int $checkValue = `checkBox -q -v $checker`;	     
+	}
+	
+	proc SetControls()
+	{
+        string $facialHookupNode = `textFieldGrp -q -tx facialHookup`;
+        string $bsFacialNode = `textFieldGrp -q -tx bsFacialNodeField`;
+        
+        string $controlList[] = `listAttr -r -s -k $facialHookupNode`;
+        string $bsList[] = `listAttr -k -m $bsFacialNode`;
+        
+        for($i = 0; $i < size($controlList); $i++)
+        {
+            for($a = 0; $a < size($bsList); $a++)
+            {
+                if($controlList[$i] == $bsList[$a])
+                {
+                    connectAttr -f ($facialHookupNode + "." + $controlList[$i]) ($bsFacialNode + "." + $bsList[$a]);
+                }    
+            }                
+        }
+	}
+	
+	global proc TransferBlendShapes (string $ssourceMesh, string $ssourceUV, string $ssourceBS, string $ttargetMesh, string $ttargetUV, string $ffinalBSName, string $ffinalMeshName, string $ddeleteTargetCheck)
+	{
+        string $targetMeshDup1 = ($ttargetMesh + "DupOne");
+        string $targetMeshDup2 = ($ttargetMesh + "DupTwo");
+        string $auxiliarBS = ("Auxiliar_" + $targetMeshDup2 +"_BS");
+        string $trashGroup = "Transfer_BlendShapes_Trash_grp";
+        string $targetGroup = "Transfer_BlendShapes_Target_grp";
+        string $transferHistorial[];
+        
+        if(objExists($trashGroup))
+        {
+            select $trashGroup;
+            rename ($trashGroup + "_old");
+            
+            CreateEmptyGroup;
+            rename $trashGroup;    
+        }
+        else
+        {
+            CreateEmptyGroup;
+            rename $trashGroup;     
+        }
+        
+    	   select -r $ttargetMesh;
+        
+        duplicate -n $ffinalMeshName;
+        duplicate -n $targetMeshDup1;               
+        
+        select -r $ssourceMesh;
+        select -add $ttargetMesh;
+        
+        $transferHistorial = `transferAttributes -transferPositions 1 -sampleSpace 3 -sourceUvSpace $ssourceUV -targetUvSpace $ttargetUV -searchMethod 3`;
+        select -cl;
+        
+        select -r $ttargetMesh;
+        duplicate -n $targetMeshDup2;
+        
+        select -r $ttargetMesh $targetMeshDup1 $targetMeshDup2;        
+        
+        blendShape -tc 0 -n $auxiliarBS;
+        setAttr ($auxiliarBS+"."+$ttargetMesh) 1;
+        setAttr ($auxiliarBS+"."+$targetMeshDup1) 1;
+        
+        select -d $ttargetMesh;
+        
+        ParentTrashGroup;
+        
+        CreateEmptyGroup;
+        ParentTrashGroup;
+        rename $targetGroup;               
+        
+        string $auxiliarBSList[] = `listAttr -k -m $ssourceBS`;
+        
+        
+        for ($i = 1; $i < size($auxiliarBSList)-1; $i++)
+        { 
+            setAttr ($ssourceBS + "." + $auxiliarBSList[$i]) 1;
+            select -r $targetMeshDup2;
+            duplicate;            
+            rename $auxiliarBSList[$i];
+            parent $auxiliarBSList[$i] $targetGroup;
+            delete ($auxiliarBSList[$i]+"ShapeOrig");
+            delete ($auxiliarBSList[$i]+"ShapeOrig1");
+            setAttr ($ssourceBS + "." + $auxiliarBSList[$i]) 0;
+        }       
+        
+        select -hi $targetGroup;        
+        
+        pickWalk -d up;
+        
+        select -d $targetGroup;
+        select -d $trashGroup;
+        
+        select -add $ffinalMeshName;
+        
+        
+        blendShape -tc 0 -n $ffinalBSName;
+        
+        int $checkValue = `checkBox -q -v $ddeleteTargetCheck`;
+        
+        if($checkValue == 1)
+        {
+           print ("Deleting Target Mesh: " + $ttargetMesh + "\n");
+           delete $ttargetMesh; 
+        }
+        
+        delete $targetMeshDup1;
+        delete $targetMeshDup2;
+        
+        delete $transferHistorial;
+        
+        setAttr ($trashGroup + ".visibility") 0;
+        setAttr ($ttargetMesh + ".visibility") 0;
+	}
+	
+	proc CheckFacialElements (string $bsShapeAssignedField, string $facialHookupAssignedField)
+	{
+        print "SET CONTROLS Executing \nChecking requisites \n";
+        int $isFacialOK = 1;
+        string $bsShapeNode = `textFieldGrp -q -tx $bsShapeAssignedField`;
+        string $facialHookupNode = `textFieldGrp -q -tx $facialHookupAssignedField`;
+        
+        if( $bsShapeNode == "")
+        {
+            print "ERROR: No BlendShape Assigned \n";
+            $isFacialOK = 0;	            
+        }
+        
+        if( $facialHookupNode == "" || $facialHookupNode == "El nodo del Facial Setup")
+        {
+            print "ERROR: No Facial Hookup Assigned \n";
+            $isFacialOK = 0;	            
+        }
+        
+        if($isFacialOK == 0)
+        {
+            print "Some elements remain to be assigned to carry out in order to set Facial Controls. \nPlease assign them and try again \n";
+        }
+        else
+        {
+            print "All checking Correct. \nExecuting Set Controls";
+            SetControls;            
+        }	 
+        
+        
+	}
+	
+	global proc CheckElements (string $sourceMeshText, string $sourceUVText, string $sourceBlendShapeText, string $targetMeshText, string $targetUVText, string $finalBSNameText, string $finalMeshNameText, string $delTargetCheck)
+	{
+	    print "TRANSFER BLEND SHAPES Executing \nChecking requisites \n";
+	    int $isOK = 1;
+	    
+	    string $sourceMesh = `textFieldGrp -q -tx $sourceMeshText`;
+	    string $sourceUV = `textFieldGrp -q -tx $sourceUVText`;
+	    string $sourceBlendShape = `textFieldGrp -q -tx $sourceBlendShapeText`;
+	    
+	    string $targetMesh = `textFieldGrp -q -tx $targetMeshText`;
+	    string $targetUV = `textFieldGrp -q -tx $targetUVText`;
+	    
+	    string $finalBSName = `textFieldGrp -q -tx $finalBSNameText`;	    
+	    string $finalMeshName = `textFieldGrp -q -tx $finalMeshNameText`;
+	    
+	    //Source CHECK Init
+	    if( $sourceMesh == "El nombre del modelo con los BShapes..." || $sourceMesh == "" )
+	    {
+            print "ERROR: No Source Mesh assigned \n";
+            $isOK = 0;	            
+	    }
+	    
+	    if( $sourceUV == "El UV set del Source Mesh..." || $sourceUV == "" )
+	    {
+	        print "ERROR: No Source UV Set assigned \n";
+	        $isOK = 0;	            
+	    }
+	    
+	    if( $sourceBlendShape == "El nodo con los BShapes..." || $sourceBlendShape == "" )
+	    {
+	        print "ERROR: No Source Blend Shape Node assigned \n";
+	        $isOK = 0;	            
+	    }
+	    //Source CHECK End
+	    
+	    //Target CHECK Init
+	    if( $targetMesh == "El modelo a transferir los BShapes..." || $targetMesh == "" )
+	    {
+	        print "ERROR: No Target Mesh assigned \n";
+	        $isOK = 0;	            
+	    }
+	    
+	    if( $targetUV == "El UV Set del Target Mesh..." || $targetUV == "" )
+	    {
+	        print "ERROR: No Target UV Set assigned \n";
+	        $isOK = 0;	            
+	    }	    
+	    //Target CHECK End
+	    
+	    //Final Names Init
+	    if( $finalBSName == "Nombre del BlendShape que se genera" || $finalBSName == "" )
+	    {
+	        print "ERROR: No Final BS Node Name assigned \n";
+	        $isOK = 0;	            
+	    }
+	    
+	    if( $finalMeshName == "Nombre del BlendShape que se genera" || $finalMeshName == "" )
+	    {
+	        print "ERROR: No Final Mesh Name assigned \n";
+	        $isOK = 0;	            
+	    }	    
+	    //Final Names Init
+	    
+	    if($isOK == 0)
+	    {
+	        print "Some elements remain to be assigned to carry out in order to transfer the Blend Shapes. \nPlease assign them and try again \n";
+	    }
+	    else
+	    {
+          print "All checking Correct. \nExecuting Transfer Blend Shapes";
+          TransferBlendShapes ($sourceMesh, $sourceUV, $sourceBlendShape, $targetMesh, $targetUV, $finalBSName, $finalMeshName, $delTargetCheck);             
+	    }	    
+	}
+	
+	global proc AddObject(string $source)
+	{
+	  string $object[] = `ls -sl`;
+	  
+	  if(size($object)>1)
+	  {
+        print " ERROR: There are more than 1 object selected \n";
+	  }
+	  else if (size($object) == 1)
+	  {
+	      textFieldGrp -e -tx $object[0] $source;
+	  }
+	  else if(size($object) == 0)
+	  {
+        print " ERROR: There are more no object selected \n";
+	  }
+	}
+	
+	global proc AddTargetObject(string $source, string $uvSource)
+	{
+	  string $object[] = `ls -sl`;
+	  
+	  if(size($object)>1)
+	  {
+        print " ERROR: There are more than 1 object selected \n";
+        return;
+	  }
+	  else if (size($object) == 1)
+	  {
+	      textFieldGrp -e -tx $object[0] $source;
+	  }
+	  else if(size($object) == 0)
+	  {
+        print " ERROR: There are more no object selected \n";
+        textFieldGrp -e -tx "" $source;
+	  }
+	  
+	  string $allUVSet[] = `polyUVSet -q -auv`;
+	  
+	  if( size($allUVSet) == 1)
+	  {
+       textFieldGrp -e -tx $allUVSet[0] $uvSource;     
+	  }
+	  else if( size($allUVSet) == 0)
+	  {
+        print " WARNING: Source UV Set is Empty \n";
+        textFieldGrp -e -tx "" $uvSource;
+	  }
+	  else if(size($allUVSet) > 1)
+	  {
+	      print " WARNING: Source UV Set has multiple UVs \n";
+	      string $currentUV[] = `polyUVSet -q -cuv`;
+	      textFieldGrp -e -tx $currentUV[0] $uvSource;
+	  }
+	}
+	
+	proc AssignFacialBS (string $facialScrollList, string $facialBSField )
+	{
+        string $itemSelected[] = `textScrollList -q -si $facialScrollList`;
+        textFieldGrp -e -tx $itemSelected $facialBSField;
+        print ($itemSelected[0] + " assigned to Blend Shape Assigned \n");
+	}
+	
+	global proc AddSourceObject(string $source, string $uvSource, string $bShapeSource)
+	{
+	  string $object[] = `ls -sl`;
+	  
+	  if(size($object)>1)
+	  {
+        print " ERROR: There are more than 1 object selected \n";
+        return;
+	  }
+	  else if (size($object) == 1)
+	  {
+	      textFieldGrp -e -tx $object[0] $source;
+	  }
+	  else if(size($object) == 0)
+	  {
+        print " ERROR: There are more no object selected \n";
+        textFieldGrp -e -tx "" $source;
+        textFieldGrp -e -tx "" $uvSource;
+        textFieldGrp -e -tx "" $bShapeSource;
+        return;
+        
+	  }
+	  
+	  string $allUVSet[] = `polyUVSet -q -auv`;
+	  
+	  if( size($allUVSet) == 1)
+	  {
+       textFieldGrp -e -tx $allUVSet[0] $uvSource;     
+	  }
+	  else if( size($allUVSet) == 0)
+	  {
+        print " WARNING: Source UV Set is Empty \n";
+        textFieldGrp -e -tx "" $uvSource;
+	  }
+	  else if(size($allUVSet) > 1)
+	  {
+        print " WARNING: Source UV Set has multiple UVs \n";
+        string $currentUV[] = `polyUVSet -q -cuv`;
+        textFieldGrp -e -tx $currentUV[0] $uvSource;
+	  }
+	  
+	  string $history[] = `listHistory -pdo 1`;
+
+	  string $bShapeSelection[] = `ls -type "blendShape" $history`;
+	  
+	  if(`size($bShapeSelection)` == 1)
+	  {
+        textFieldGrp -e -tx $bShapeSelection[0] $bShapeSource;
+	  }
+	  else if(`size($bShapeSelection)` == 0)
+	  {
+        print "ERROR: Source Mesh has no Blend Shape Nodes \n";
+        textFieldGrp -e -tx "" $bShapeSource; 
+	  }
+	  else if(`size($bShapeSelection)` > 1)
+	  {
+        print ("WARNING: Source Mesh has multiple Blend Shape Nodes \n" + $bShapeSelection[0] + " added as Source Blend Shape");
+        textFieldGrp -e -tx $bShapeSelection[0] $bShapeSource; 
+	  }
+
+	}
+	
+	global proc GetSourceBlendShape(string $sourceMeshh, string $sourceBlendShape)
+	{
+	    string $object;
+	    string $objectBlendShape;
+	    $object = `textFieldGrp -q -tx $sourceMeshh`;
+	    if($object != "El nombre del modelo con los BShapes...")
+	    {
+	        GetBlendShape($object);
+	    }
+	    
+	}
+	
+	global proc GetBlendShape (string $source)
+	{
+	    if(size(`ls -sl`) > 0)
+	    {
+    	     string $history[] = `listHistory -pdo 1`;
+    
+    	     string $bShapeSelection[] = `ls -type "blendShape" $history`;
+    	  
+        	  if(`size($bShapeSelection)` == 1)
+        	  {
+                textFieldGrp -e -tx $bShapeSelection[0] $source;
+        	  }
+        	  else if(`size($bShapeSelection)` == 0)
+        	  {
+                print "ERROR: Source Mesh has no Blend Shape Nodes \n";
+                textFieldGrp -e -tx "" $source; 
+        	  }
+        	  else if(`size($bShapeSelection)` > 1)
+        	  {
+                print ("WARNING: Source Mesh has multiple Blend Shape Nodes \n" + $bShapeSelection[0] + " added as Source Blend Shape");
+                textFieldGrp -e -tx $bShapeSelection[0] $source; 
+        	  }
+	        
+	    }
+	    else
+	    {
+	          print "ERROR: No Mesh selected \n";
+            textFieldGrp -e -tx "" $source;   
+	    }
+	       
+	}
+	
+	global proc GetUV (string $source)
+	{
+	    string $selection[] = `ls -sl`;
+	    
+	    if(`size($selection)` == 0)
+	    {
+	        print "No hay ningún Mesh seleccionado para añadir \n";
+
+	    }
+	    else if(`size($selection)` > 1)
+	    {
+	        print  "Hay más de un objeto seleccionado \n";
+
+	    }
+	    else if(`size($selection)` == 1)
+	    {
+	        string $allUVs[] = `polyUVSet -q -auv`;
+	        int $UVSize = `size($allUVs)`;
+	        
+	        if($UVSize == 0)
+	        {
+	           print "EL objeto seleccionado no tiene UVs \n";
+
+	        }
+	        else if ($UVSize > 1)
+	        {
+	            print "WARNING: El objeto seleccionado contiene varios UVs \n";
+	            string $currentUV[] = `polyUVSet -q -cuv`;
+	            textFieldGrp -e -tx $currentUV[0] $source;
+  
+	        }
+	        else if($UVSize == 1)
+	        {
+	            textFieldGrp -e -tx $allUVs[0] $source;
+	                
+	        }
+	    }	    
+	}
+	
+    proc GetBlendShapeList (string $sourceTextField, string $bbsScrollList)
+    {  
+	    print "Running GetBlendShapeList \n"; 
+	    
+	    if(`textScrollList -q -ni $bbsScrollList` > 0 )
+	    {
+	        textScrollList -e -ra $bbsScrollList;    
+	    }
+	    
+	    if(objExists(`textFieldGrp -q -tx $sourceTextField`) == false)
+	    {
+	        	print "ERROR: No mesh assigned Facial Shape Node text field \n";
+	        	textScrollList -e -ra $bbsScrollList;  	        
+	    }
+	    else
+       {
+            if(`textFieldGrp -q -tx $sourceTextField` == "Asigna el mesh con el facial BS")
+            {
+                print "ERROR: No mesh assigned Facial Shape Node text field \n";
+            }
+            else
+            {
+                string $facialMesh = `textFieldGrp -q -tx $sourceTextField`;
+    	    
+                select -r $facialMesh;
+                
+                string $history[] = `listHistory -pdo 1`;
+        
+                string $bShapeSelection[] = `ls -type "blendShape" $history`;
+        	  
+                if( size($bShapeSelection) >= 1)
+                {            	    
+                    int $i;
+                    for($i = 0; $i < size($bShapeSelection); $i++)
+                        {
+                            textScrollList -e -append $bShapeSelection[$i] $bbsScrollList;
+                            print ($bShapeSelection[$i] + " added to Blend Shape List \n");        
+                        }
+                }
+                else if(size($bShapeSelection) == 0)
+                {
+                    print "ERROR: Source Mesh has no Blend Shape Nodes \n";
+                } 
+            	  
+                select -cl;            
+                
+            }
+        }	    	    	  	    	    
+    } 
+}
